@@ -1,24 +1,70 @@
 package pe.edu.udh.dam_linguacards;
 
+import android.content.Intent;
 import android.os.Bundle;
-
-import androidx.activity.EdgeToEdge;
+import android.view.Menu;
+import android.view.MenuItem;
+import android.widget.Toast;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.appcompat.widget.Toolbar;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import pe.edu.udh.dam_linguacards.controller.ConfiguracionActivity;
+import pe.edu.udh.dam_linguacards.controller.TarjetasActivity;
+import pe.edu.udh.dam_linguacards.model.DatosEjemplo;
+import pe.edu.udh.dam_linguacards.view.MazoAdapter;
 
 public class MainActivity extends AppCompatActivity {
+
+    private Toolbar toolbar;
+    private RecyclerView rvMazos;
+    private MazoAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+
+        // 1. Toolbar y menú
+        toolbar = findViewById(R.id.toolbar_principal);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle("LinguaCards");
+        }
+
+        // 2. RecyclerView con lista de ejemplo en memoria (R3)
+        rvMazos = findViewById(R.id.recycler_mazos);
+        rvMazos.setLayoutManager(new LinearLayoutManager(this));
+
+        adapter = new MazoAdapter(DatosEjemplo.obtenerMazos(), mazo -> {
+            // Navegación explícita con putExtra hacia TarjetasActivity (R3 y R4)
+            Intent intent = new Intent(MainActivity.this, TarjetasActivity.class);
+            intent.putExtra("nombreMazo", mazo.getNombre());
+            startActivity(intent);
         });
+
+        rvMazos.setAdapter(adapter);
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_main, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        int id = item.getItemId();
+        if (id == R.id.menu_item_configuracion) {
+            Intent intent = new Intent(this, ConfiguracionActivity.class);
+            startActivity(intent);
+            return true;
+        } else if (id == R.id.menu_item_acerca) {
+            Toast.makeText(this, "LinguaCards v1.0 - DAM UDH", Toast.LENGTH_SHORT).show();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 }
