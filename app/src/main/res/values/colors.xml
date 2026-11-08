@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Paleta de colores -->
+    <!-- Paleta de colores sobria y académica para Universidad de Huánuco -->
     <color name="colorPrimary">#1E3A8A</color>
     <color name="colorPrimaryDark">#172554</color>
     <color name="colorAccent">#2563EB</color>
@@ -13,4 +13,24 @@
     <color name="colorTextoPrimario">#0F172A</color>
     <color name="colorTextoSecundario">#475569</color>
     <color name="colorTextoBlanco">#FFFFFF</color>
+
+    <!-- Nombres alternativos/ingleses usados en layouts y código -->
+    <color name="colorTextPrimary">#0F172A</color>
+    <color name="colorTextSecondary">#475569</color>
+
+    <color name="colorSecondary">#475569</color>
+    <color name="colorSecondaryDark">#334155</color>
+    <color name="colorSuccess">#16A34A</color>
+    <color name="colorError">#DC2626</color>
+
+    <!-- Colores para botones de calidad SM-2 y estados -->
+    <color name="colorOtraVez">#DC2626</color>
+    <color name="colorDificil">#D97706</color>
+    <color name="colorBien">#2563EB</color>
+    <color name="colorFacil">#16A34A</color>
+
+    <!-- Estados de tarjetas -->
+    <color name="estadoNueva">#64748B</color>
+    <color name="estadoAprendiendo">#D97706</color>
+    <color name="estadoDominada">#16A34A</color>
 </resources>

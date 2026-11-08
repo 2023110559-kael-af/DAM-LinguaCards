@@ -1,9 +1,16 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.DAMLinguaCards" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+<resources>
+    <!-- Base application theme: NoActionBar para usar Toolbar manual con setSupportActionBar -->
+    <style name="Theme.LinguaCards" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:windowBackground">@color/colorBackground</item>
+        <item name="android:textColorPrimary">@color/colorTextoPrimario</item>
     </style>
 
-    <style name="Theme.DAMLinguaCards" parent="Base.Theme.DAMLinguaCards" />
+    <!-- Estilo de Toolbar con texto en blanco -->
+    <style name="ToolbarTheme" parent="ThemeOverlay.AppCompat.Dark.ActionBar">
+        <item name="android:textColorPrimary">@color/colorTextoBlanco</item>
+        <item name="android:textColorSecondary">@color/colorTextoBlanco</item>
+    </style>
 </resources>

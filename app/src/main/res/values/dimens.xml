@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="min_touch_target">48dp</dimen>
+    <dimen name="padding_pantalla">16dp</dimen>
+    <dimen name="espacio_elementos">12dp</dimen>
+    <dimen name="altura_boton">50dp</dimen>
+    <dimen name="radio_esquinas">8dp</dimen>
+</resources>
