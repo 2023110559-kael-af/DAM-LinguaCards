@@ -1,7 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-             android:orientation="vertical"
-             android:layout_width="match_parent"
-             android:layout_height="match_parent">
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@color/colorSurface"
+    android:padding="14dp"
+    android:layout_marginBottom="10dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?android:attr/selectableItemBackground">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <!-- Nombre del Mazo -->
+        <TextView
+            android:id="@+id/tv_nombre_mazo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Nombre del Mazo"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="@color/colorTextoPrimario" />
+
+        <!-- Etiqueta de Mazo Predefinido -->
+        <TextView
+            android:id="@+id/tv_badge_predefinido"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+    <!-- Par de Idiomas (Origen -> Destino) -->
+    <TextView
+        android:id="@+id/tv_idiomas_mazo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="es -> en"
+        android:textSize="13sp"
+        android:textColor="@color/colorTextoSecundario" />
+
+    <!-- Indicador de acción al tocar -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="Toca para ver opciones (Estudiar, Escucha, Tarjetas...)"
+        android:textSize="11sp"
+        android:textColor="@color/colorAccent" />
 
 </LinearLayout>

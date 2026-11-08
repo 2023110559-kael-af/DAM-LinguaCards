@@ -1,6 +1,186 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-             android:layout_width="match_parent"
-             android:layout_height="match_parent">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/colorBackground">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <!-- Toolbar con navegación hacia atrás -->
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbarConfiguracion"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/colorPrimary"
+        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
+        app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
+
+    <!-- Barra de progreso para cargas/guardado asíncrono en Room -->
+    <ProgressBar
+        android:id="@+id/pbCargandoConfiguracion"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="4dp"
+        android:indeterminate="true"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <!-- Sección 1: Selección de Nivel de Dificultad -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@color/colorCardBackground"
+                android:padding="16dp"
+                android:elevation="2dp"
+                android:layout_marginBottom="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/colorPrimaryDark"
+                    android:layout_marginBottom="8dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Selecciona el nivel que mejor se adapte a tu ritmo de estudio:"
+                    android:textSize="13sp"
+                    android:layout_marginBottom="12dp" />
+
+                <RadioGroup
+                    android:id="@+id/rgNivelDificultad"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- Principiante -->
+                    <RadioButton
+                        android:id="@+id/rbPrincipiante"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="56dp"
+                        android:text="Principiante\n5 nuevas/día | 3 opciones | Audio 0.75x | Ilimitadas"
+                        android:textSize="14sp"
+                        android:paddingVertical="8dp"
+                        android:layout_marginBottom="6dp" />
+
+                    <!-- Intermedio -->
+                    <RadioButton
+                        android:id="@+id/rbIntermedio"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="56dp"
+                        android:text="Intermedio\n10 nuevas/día | 4 opciones | Audio 1.00x | 3 reproducciones"
+                        android:textSize="14sp"
+                        android:paddingVertical="8dp"
+                        android:layout_marginBottom="6dp" />
+
+                    <!-- Avanzado -->
+                    <RadioButton
+                        android:id="@+id/rbAvanzado"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="56dp"
+                        android:text="Avanzado\n20 nuevas/día | Dictado (escritura) | Audio 1.25x | 1 reproducción"
+                        android:textSize="14sp"
+                        android:paddingVertical="8dp" />
+                </RadioGroup>
+            </LinearLayout>
+
+            <!-- Sección 2: Meta Diaria de Repasos -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@color/colorCardBackground"
+                android:padding="16dp"
+                android:elevation="2dp"
+                android:layout_marginBottom="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/colorPrimaryDark"
+                    android:layout_marginBottom="8dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Define tu objetivo diario de repasos (entre 5 y 200). Se reflejará en la barra de progreso de la pantalla principal."
+                    android:textSize="13sp"
+                    android:layout_marginBottom="12dp" />
+
+                <EditText
+                    android:id="@+id/etMetaDiaria"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:inputType="number"
+                    android:imeOptions="actionDone"
+                    android:textSize="16sp"
+                    android:padding="12dp"
+                    android:background="@color/colorBackground" />
+            </LinearLayout>
+
+            <!-- Aviso Importante -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:background="@color/colorCardBackground"
+                android:padding="12dp"
+                android:layout_marginBottom="24dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ℹ️"
+                    android:textSize="18sp"
+                    android:layout_marginEnd="10dp" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textSize="12sp"
+                    android:textStyle="italic" />
+            </LinearLayout>
+
+            <!-- Botones de Acción (mínimo 48dp táctil) -->
+            <Button
+                android:id="@+id/btnGuardarConfiguracion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@color/colorSurface"
+                android:backgroundTint="@color/colorPrimary"
+                android:layout_marginBottom="10dp" />
+
+            <Button
+                android:id="@+id/btnCancelarConfiguracion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:textSize="15sp"
+                android:backgroundTint="@color/colorCardBackground" />
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
