@@ -1,69 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:orientation="vertical"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="16dp"
-    android:gravity="center_horizontal">
+    android:orientation="vertical"
+    android:padding="@dimen/padding_pantalla"
+    android:gravity="center_horizontal"
+    android:background="@color/colorBackground">
 
+    <!-- Encabezado de la Universidad de Huánuco -->
+    <TextView
+        android:id="@+id/tv_universidad"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="@string/universidad_header"
+        android:textSize="14sp"
+        android:textColor="@color/colorTextoSecundario" />
 
+    <!-- Título de la Aplicación -->
     <TextView
         android:id="@+id/tv_titulo_app"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
-        android:text="LinguaCards"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="20dp"
+        android:text="@string/app_name"
         android:textSize="32sp"
         android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:textColor="@color/colorPrimary" />
 
+    <!-- Título del Modo Activo (Iniciar Sesión / Registro) -->
     <TextView
         android:id="@+id/tv_modo_titulo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
-        android:inputType="textPersonName|textCapWords"
-        android:text="Iniciar Sesion"
+        android:text="@string/titulo_login"
         android:textSize="20sp"
-        android:textStyle="bold" />
+        android:textStyle="bold"
+        android:textColor="@color/colorTextoPrimario" />
 
+    <!-- Campo Nombre Completo (visible en modo registro) -->
+    <EditText
+        android:id="@+id/et_nombre"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/min_touch_target"
+        android:layout_marginBottom="@dimen/espacio_elementos"
+        android:hint="@string/hint_nombre"
+        android:inputType="textPersonName|textCapWords"
+        android:visibility="gone" />
+
+    <!-- Campo Correo Electrónico -->
     <EditText
         android:id="@+id/et_correo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="48dp"
-        android:layout_marginBottom="12dp"
-        android:hint="Correo Electronico"
-        android:inputType="textEmailAddress"/>
+        android:minHeight="@dimen/min_touch_target"
+        android:layout_marginBottom="@dimen/espacio_elementos"
+        android:hint="@string/hint_correo"
+        android:inputType="textEmailAddress" />
 
+    <!-- Campo Contraseña -->
     <EditText
         android:id="@+id/et_clave"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="48dp"
+        android:minHeight="@dimen/min_touch_target"
         android:layout_marginBottom="20dp"
-        android:inputType="textPassword"
-        android:hint="Contraseña (min: 8 caracteres)" />
+        android:hint="@string/hint_contrasena"
+        android:inputType="textPassword" />
 
+    <!-- Indicador de Carga para tareas Room en segundo plano -->
+    <ProgressBar
+        android:id="@+id/pb_cargando"
+        style="?android:attr/progressBarStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:visibility="gone" />
+
+    <!-- Botón Principal: Iniciar Sesión o Crear Cuenta (>= 48dp de alto) -->
     <Button
         android:id="@+id/btn_accion_principal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="50dp"
-        android:layout_marginBottom="12dp"
-        android:text="Iniciar Sesion"
-        android:backgroundTint="@color/design_default_color_primary"/>
+        android:minHeight="@dimen/altura_boton"
+        android:layout_marginBottom="@dimen/espacio_elementos"
+        android:text="@string/btn_iniciar_sesion"
+        android:backgroundTint="@color/colorPrimary"
+        android:textColor="@color/colorTextoBlanco" />
 
+    <!-- Botón Secundario: Alternar entre Login y Registro (>= 48dp de alto) -->
     <Button
         android:id="@+id/btn_accion_secundaria"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minHeight="50dp"
-        android:text="Crear Cuenta" />
-
+        android:minHeight="@dimen/altura_boton"
+        android:text="@string/btn_crear_cuenta"
+        android:backgroundTint="@color/colorSurface"
+        android:textColor="@color/colorPrimary" />
 
 </LinearLayout>

@@ -1,3 +1,68 @@
 <resources>
-    <string name="app_name">DAM-LinguaCards</string>
+    <!-- Nombre de la aplicación y encabezados generales -->
+    <string name="app_name">LinguaCards</string>
+    <string name="universidad_header">Universidad de Huánuco - DAM</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="guardar">Guardar</string>
+    <string name="aceptar">Aceptar</string>
+    <string name="eliminar">Eliminar</string>
+    <string name="editar">Editar</string>
+
+    <!--Pantalla Login / Registro -->
+    <string name="titulo_login">Iniciar Sesión</string>
+    <string name="titulo_registro">Registro de Estudiante</string>
+    <string name="hint_correo">Correo electrónico</string>
+    <string name="hint_contrasena">Contraseña (mínimo 8 caracteres)</string>
+    <string name="hint_nombre">Nombre completo</string>
+    <string name="btn_iniciar_sesion">Iniciar Sesión</string>
+    <string name="btn_crear_cuenta">Crear Cuenta</string>
+    <string name="btn_ya_tengo_cuenta">¿Ya tienes cuenta? Inicia sesión</string>
+    <string name="error_correo_invalido">Formato de correo no válido</string>
+    <string name="error_clave_corta">La clave debe tener al menos 8 caracteres</string>
+    <string name="error_nombre_vacio">Ingresa tu nombre</string>
+    <string name="error_correo_ya_existe">El correo ya está registrado</string>
+    <string name="error_credenciales_invalidas">Correo o contraseña incorrectos</string>
+    <string name="toast_bienvenida">Bienvenido, %1$s</string>
+    <string name="registro_exitoso">Cuenta creada exitosamente. Ya puedes ingresar.</string>
+
+    <!-- Pantalla Principal (MainActivity) y Mazos -->
+    <string name="titulo_pantalla_principal">Mis Mazos de Estudio</string>
+    <string name="progreso_meta_faltan">Te faltan %1$d repasos para tu meta de hoy (%2$d/%3$d)</string>
+    <string name="progreso_meta_cumplida">¡Meta del día cumplida! (%1$d/%2$d repasos)</string>
+    <string name="btn_nuevo_mazo">Nuevo Mazo</string>
+    <string name="dialogo_nuevo_mazo_titulo">Crear Nuevo Mazo</string>
+    <string name="dialogo_editar_mazo_titulo">Editar Mazo</string>
+    <string name="hint_nombre_mazo">Nombre del mazo (ej. Inglés Básico)</string>
+    <string name="hint_idioma_origen">Idioma de origen (ej. es)</string>
+    <string name="hint_idioma_destino">Idioma de destino (ej. en)</string>
+    <string name="dialogo_opciones_mazo_titulo">Acciones del Mazo</string>
+    <string name="opcion_estudiar">Estudiar Tarjetas</string>
+    <string name="opcion_escucha">Práctica de Escucha</string>
+    <string name="opcion_ver_tarjetas">Ver / Gestionar Tarjetas</string>
+    <string name="opcion_editar">Editar Mazo</string>
+    <string name="opcion_eliminar">Eliminar Mazo</string>
+    <string name="confirmar_eliminar_mazo_titulo">¿Eliminar mazo?</string>
+    <string name="confirmar_eliminar_mazo_mensaje">Se borrarán todas sus tarjetas e historial de repasos. Se conservará tu progreso diario acumulado.</string>
+    <string name="mazo_eliminado">Mazo eliminado correctamente</string>
+    <string name="mazo_creado">Mazo creado</string>
+    <string name="mazo_actualizado">Mazo actualizado</string>
+    <string name="sin_mazos">No tienes mazos aún. Pulsa \'Nuevo Mazo\' o importa uno.</string>
+    <string name="predefinido_badge">[Predefinido]</string>
+
+    <!-- Pantalla de Configuración (ConfiguracionActivity) -->
+    <string name="titulo_configuracion">Configuración del Alumno</string>
+    <string name="seccion_nivel">Nivel de Dificultad</string>
+    <string name="nivel_principiante_titulo">Principiante</string>
+    <string name="nivel_principiante_desc">5 nuevas/día | 3 opciones | Audio 0.75x | Reproducciones ilimitadas</string>
+    <string name="nivel_intermedio_titulo">Intermedio</string>
+    <string name="nivel_intermedio_desc">10 nuevas/día | 4 opciones | Audio 1.00x | 3 reproducciones</string>
+    <string name="nivel_avanzado_titulo">Avanzado</string>
+    <string name="nivel_avanzado_desc">20 nuevas/día | Dictado (escritura) | Audio 1.25x | 1 reproducción</string>
+    <string name="seccion_meta">Meta Diaria de Repasos</string>
+    <string name="meta_diaria_hint">Número de repasos (entre 5 y 200)</string>
+    <string name="error_meta_invalida">La meta debe estar entre 5 y 200 repasos</string>
+    <string name="aviso_cambio_sesion">El cambio de nivel regirá a partir de la siguiente sesión de estudio.</string>
+    <string name="configuracion_guardada">Configuración guardada exitosamente</string>
+
+
 </resources>

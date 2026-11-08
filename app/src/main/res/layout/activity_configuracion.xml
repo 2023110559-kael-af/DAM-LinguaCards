@@ -14,6 +14,7 @@
         android:background="@color/colorPrimary"
         android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
         app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
+        app:title="@string/titulo_configuracion" />
 
     <!-- Barra de progreso para cargas/guardado asíncrono en Room -->
     <ProgressBar
@@ -48,6 +49,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:text="@string/seccion_nivel"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     android:textColor="@color/colorPrimaryDark"
@@ -58,6 +60,7 @@
                     android:layout_height="wrap_content"
                     android:text="Selecciona el nivel que mejor se adapte a tu ritmo de estudio:"
                     android:textSize="13sp"
+                    android:textColor="@color/colorTextSecondary"
                     android:layout_marginBottom="12dp" />
 
                 <RadioGroup
@@ -74,6 +77,7 @@
                         android:minHeight="56dp"
                         android:text="Principiante\n5 nuevas/día | 3 opciones | Audio 0.75x | Ilimitadas"
                         android:textSize="14sp"
+                        android:textColor="@color/colorTextPrimary"
                         android:paddingVertical="8dp"
                         android:layout_marginBottom="6dp" />
 
@@ -85,6 +89,7 @@
                         android:minHeight="56dp"
                         android:text="Intermedio\n10 nuevas/día | 4 opciones | Audio 1.00x | 3 reproducciones"
                         android:textSize="14sp"
+                        android:textColor="@color/colorTextPrimary"
                         android:paddingVertical="8dp"
                         android:layout_marginBottom="6dp" />
 
@@ -96,6 +101,7 @@
                         android:minHeight="56dp"
                         android:text="Avanzado\n20 nuevas/día | Dictado (escritura) | Audio 1.25x | 1 reproducción"
                         android:textSize="14sp"
+                        android:textColor="@color/colorTextPrimary"
                         android:paddingVertical="8dp" />
                 </RadioGroup>
             </LinearLayout>
@@ -113,6 +119,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:text="@string/seccion_meta"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     android:textColor="@color/colorPrimaryDark"
@@ -123,6 +130,7 @@
                     android:layout_height="wrap_content"
                     android:text="Define tu objetivo diario de repasos (entre 5 y 200). Se reflejará en la barra de progreso de la pantalla principal."
                     android:textSize="13sp"
+                    android:textColor="@color/colorTextSecondary"
                     android:layout_marginBottom="12dp" />
 
                 <EditText
@@ -130,6 +138,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="48dp"
+                    android:hint="@string/meta_diaria_hint"
                     android:inputType="number"
                     android:imeOptions="actionDone"
                     android:textSize="16sp"
@@ -157,7 +166,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:text="@string/aviso_cambio_sesion"
                     android:textSize="12sp"
+                    android:textColor="@color/colorTextSecondary"
                     android:textStyle="italic" />
             </LinearLayout>
 
@@ -167,6 +178,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
+                android:text="@string/guardar"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:textColor="@color/colorSurface"
@@ -178,7 +190,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:minHeight="48dp"
+                android:text="@string/cancelar"
                 android:textSize="15sp"
+                android:textColor="@color/colorTextPrimary"
                 android:backgroundTint="@color/colorCardBackground" />
 
         </LinearLayout>
