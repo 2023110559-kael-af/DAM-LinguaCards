@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Paleta de colores -->
+    <color name="colorPrimary">#1E3A8A</color>
+    <color name="colorPrimaryDark">#172554</color>
+    <color name="colorAccent">#2563EB</color>
+
+    <color name="colorBackground">#F8FAFC</color>
+    <color name="colorSurface">#FFFFFF</color>
+    <color name="colorCardBackground">#FFFFFF</color>
+    <color name="colorBorde">#CBD5E1</color>
+
+    <color name="colorTextoPrimario">#0F172A</color>
+    <color name="colorTextoSecundario">#475569</color>
+    <color name="colorTextoBlanco">#FFFFFF</color>
 </resources>

@@ -1,8 +1,101 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity"/>
+    android:orientation="vertical"
+    android:background="@color/colorBackground">
+
+    <!-- Toolbar configurada con setSupportActionBar en MainActivity -->
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar_principal"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/colorPrimary"
+        app:titleTextColor="@color/colorTextoBlanco"
+        app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+
+    <!-- Contenedor con scroll o contenido principal -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <!-- Tarjeta de Avance de Meta Diaria -->
+        <LinearLayout
+            android:id="@+id/contenedor_meta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:layout_marginBottom="16dp"
+            android:background="@color/colorSurface">
+
+            <TextView
+                android:id="@+id/tv_saludo_usuario"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Bienvenido a LinguaCards"
+                android:textSize="14sp"
+                android:textColor="@color/colorTextoSecundario" />
+
+            <TextView
+                android:id="@+id/tv_meta_diaria"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Te faltan 20 repasos para tu meta de hoy (0/20)"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="@color/colorPrimary" />
+
+            <ProgressBar
+                android:id="@+id/pb_meta_diaria"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="8dp"
+                android:layout_marginTop="8dp"
+                android:max="20"
+                android:progress="0" />
+        </LinearLayout>
+
+        <!-- Título de sección de mazos -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/colorTextoPrimario" />
+
+        <!-- Mensaje cuando no hay mazos -->
+        <TextView
+            android:id="@+id/tv_sin_mazos"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textColor="@color/colorTextoSecundario"
+            android:visibility="gone"
+            android:padding="16dp" />
+
+        <!-- RecyclerView con los mazos -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recycler_mazos"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Botón para crear un nuevo mazo (mínimo 48dp de alto) -->
+        <Button
+            android:id="@+id/btn_nuevo_mazo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="@color/colorPrimary"
+            android:textColor="@color/colorTextoBlanco" />
+
+    </LinearLayout>
+
+</LinearLayout>
