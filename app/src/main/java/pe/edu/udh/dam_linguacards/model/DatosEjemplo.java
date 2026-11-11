@@ -13,4 +13,11 @@ public class DatosEjemplo {
         lista.add(new Mazo(5, "Italiano - Gastronomía", "Español", "Italiano", 30));
         return lista;
     }
-}
+
+    public static List<Tarjeta> obtenerTargetasPorMazo(long mazoId){
+        List<Tarjeta> lista = new ArrayList<>();
+        lista.add(new Tarjeta(1, mazoId, "Water","Agua","I Drink water in DAM classes"));
+        lista.add(new Tarjeta(2, mazoId, "Book","Libro","I'm reading a book"));
+        lista.add(new Tarjeta(3, mazoId, "House","Casa","My house is very nice"));
+        return lista;
+    }}
