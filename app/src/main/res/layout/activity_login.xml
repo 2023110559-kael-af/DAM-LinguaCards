@@ -71,6 +71,25 @@
         android:hint="@string/hint_contrasena"
         android:inputType="textPassword" />
 
+    <!-- Recordar Sesion -->
+
+    <CheckBox
+        android:id="@+id/cb_recordar_sesion"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Recordar mi sesión"
+        android:checked="true"
+        android:layout_marginBottom="8dp"
+        />
+    <!-- Modo para Nuevo Usuario -->
+
+    <com.google.android.material.switchmaterial.SwitchMaterial
+        android:id="@+id/sw_modo_registro"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Soy Nuevo (Registrarme)"
+        android:layout_marginBottom="16dp"/>
+
     <!-- Indicador de Carga para tareas Room en segundo plano -->
     <ProgressBar
         android:id="@+id/pb_cargando"
