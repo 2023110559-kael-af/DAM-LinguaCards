@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/min_touch_target"
+    android:background="@color/colorSurface"
+    android:padding="14dp"
+    android:layout_marginBottom="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"/>
+        <TextView
+            android:id="@+id/tv_palabra"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Palabra"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="@color/colorTextoPrimario"/>
+        <TextView
+            android:id="@+id/tv_traduccion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Traducción"
+            android:textSize="15sp"
+            android:textColor="@color/colorPrimary"/>
+    <TextView
+        android:id="@+id/tv_ejemplo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ejemplo de Uso"
+        android:textSize="13sp"
+        android:textColor="@color/colorTextoSecundario"
+        android:textStyle="italic"
+        android:layout_marginTop="4dp"/>
+    </LinearLayout>
+
+
+</LinearLayout>
