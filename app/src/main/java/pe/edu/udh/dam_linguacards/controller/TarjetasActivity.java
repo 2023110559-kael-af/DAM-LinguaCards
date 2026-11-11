@@ -1,6 +1,9 @@
 package pe.edu.udh.dam_linguacards.controller;
 
 import pe.edu.udh.dam_linguacards.R;
+import pe.edu.udh.dam_linguacards.model.DatosEjemplo;
+import pe.edu.udh.dam_linguacards.model.Tarjeta;
+import pe.edu.udh.dam_linguacards.view.TarjetaAdapter;
 
 import android.os.Bundle;
 import android.widget.Button;
@@ -8,24 +11,28 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import java.util.List;
 
 public class TarjetasActivity extends AppCompatActivity {
+
     private Toolbar toolbar;
     private TextView tvTitulo, tvConteo;
+    private RecyclerView recyclerTarjetas;
     private Button btnNuevaTarjeta;
+    private TarjetaAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tarjetas);
 
-        // Recibe el dato enviado con putExtra desde MainActivity
         String nombreMazo = getIntent().getStringExtra("nombreMazo");
         if (nombreMazo == null) {
             nombreMazo = "Tarjetas del Mazo";
         }
 
-        // Toolbar con botón Atrás
         toolbar = findViewById(R.id.toolbar_tarjetas);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
@@ -36,18 +43,25 @@ public class TarjetasActivity extends AppCompatActivity {
         tvTitulo = findViewById(R.id.tv_titulo_mazo_tarjetas);
         tvConteo = findViewById(R.id.tv_conteo_tarjetas);
         btnNuevaTarjeta = findViewById(R.id.btn_nueva_tarjeta);
+        recyclerTarjetas = findViewById(R.id.recycler_tarjetas);
 
         tvTitulo.setText(nombreMazo);
-        tvConteo.setText("5 tarjetas de ejemplo");
+
+        List<Tarjeta> listaTarjetas = DatosEjemplo.obtenerTarjetasPorMazo(1);
+        tvConteo.setText(listaTarjetas.size() + " tarjetas registradas");
+
+        recyclerTarjetas.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new TarjetaAdapter(listaTarjetas);
+        recyclerTarjetas.setAdapter(adapter);
 
         btnNuevaTarjeta.setOnClickListener(v ->
-                Toast.makeText(this, "Simulación: Nueva tarjeta", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Simulacion: Nueva tarjeta", Toast.LENGTH_SHORT).show()
         );
     }
 
     @Override
     public boolean onSupportNavigateUp() {
-        finish(); // Botón atrás regresa a la pantalla anterior
+        finish();
         return true;
     }
 }
