@@ -36,6 +36,11 @@
             android:name=".controller.ConfiguracionActivity"
             android:exported="false" />
 
+        <!-- Sesion de estudio interactiva: EstudioActivity -->
+        <activity
+            android:name=".controller.EstudioActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
