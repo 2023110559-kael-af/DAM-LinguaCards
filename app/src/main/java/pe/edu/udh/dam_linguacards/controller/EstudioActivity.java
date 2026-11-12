@@ -1,0 +1,142 @@
+package pe.edu.udh.dam_linguacards.controller;
+
+import pe.edu.udh.dam_linguacards.R;
+import pe.edu.udh.dam_linguacards.model.DatosEjemplo;
+import pe.edu.udh.dam_linguacards.model.Tarjeta;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+import java.util.ArrayList;
+import java.util.List;
+
+public class EstudioActivity extends AppCompatActivity {
+
+    private Toolbar toolbar;
+    private TextView tvIndicadorCola;
+    private View tarjetaInteractiva;
+    private TextView tvPalabraEstudio;
+    private TextView tvInstruccionRevelar;
+    private View divisorRevelacion;
+    private LinearLayout seccionRespuestaRevelada;
+    private TextView tvTraduccionEstudio, tvEjemploEstudio;
+    private LinearLayout contenedorBotonesCalificacion;
+    private LinearLayout contenedorResumen;
+    private TextView tvResumenAciertos, tvResumenErrores, tvResumenMeta;
+    private Button btnFinalizarSesion;
+
+    private List<Tarjeta> colaTarjetas = new ArrayList<>();
+    private Tarjeta tarjetaActual;
+    private boolean revelada = false;
+    private int aciertos = 0;
+    private int errores = 0;
+    private int indice = 0;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_estudio);
+
+        String nombreMazo = getIntent().getStringExtra("nombreMazo");
+        if (nombreMazo == null) nombreMazo = "Sesion de Estudio";
+
+        toolbar = findViewById(R.id.toolbar_estudio);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle(nombreMazo);
+            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        }
+
+        tvIndicadorCola = findViewById(R.id.tv_indicador_cola);
+        tarjetaInteractiva = findViewById(R.id.tarjeta_interactiva);
+        tvPalabraEstudio = findViewById(R.id.tv_palabra_estudio);
+        tvInstruccionRevelar = findViewById(R.id.tv_instruccion_revelar);
+        divisorRevelacion = findViewById(R.id.divisor_revelacion);
+        seccionRespuestaRevelada = findViewById(R.id.seccion_respuesta_revelada);
+        tvTraduccionEstudio = findViewById(R.id.tv_traduccion_estudio);
+        tvEjemploEstudio = findViewById(R.id.tv_ejemplo_estudio);
+        contenedorBotonesCalificacion = findViewById(R.id.contenedor_botones_calificacion);
+        contenedorResumen = findViewById(R.id.contenedor_resumen);
+        tvResumenAciertos = findViewById(R.id.tv_resumen_aciertos);
+        tvResumenErrores = findViewById(R.id.tv_resumen_errores);
+        tvResumenMeta = findViewById(R.id.tv_resumen_meta);
+        btnFinalizarSesion = findViewById(R.id.btn_finalizar_sesion);
+
+        colaTarjetas.addAll(DatosEjemplo.obtenerTarjetasPorMazo(1));
+        indice = 0;
+        mostrarSiguienteTarjeta();
+
+        tarjetaInteractiva.setOnClickListener(v -> {
+            if (!revelada) revelarRespuesta();
+        });
+
+        Button btnOtraVez = findViewById(R.id.btn_calidad_otra_vez);
+        Button btnDificil = findViewById(R.id.btn_calidad_dificil);
+        Button btnBien = findViewById(R.id.btn_calidad_bien);
+        Button btnFacil = findViewById(R.id.btn_calidad_facil);
+
+        btnOtraVez.setOnClickListener(v -> calificar(1));
+        btnDificil.setOnClickListener(v -> calificar(3));
+        btnBien.setOnClickListener(v -> calificar(4));
+        btnFacil.setOnClickListener(v -> calificar(5));
+
+        btnFinalizarSesion.setOnClickListener(v -> finish());
+    }
+
+    private void mostrarSiguienteTarjeta() {
+        if (indice >= colaTarjetas.size()) {
+            mostrarResumen();
+            return;
+        }
+        tarjetaActual = colaTarjetas.get(indice);
+        revelada = false;
+        tvIndicadorCola.setText("Pendientes: " + (colaTarjetas.size() - indice));
+        tvPalabraEstudio.setText(tarjetaActual.getPalabra());
+        tvInstruccionRevelar.setVisibility(View.VISIBLE);
+        divisorRevelacion.setVisibility(View.GONE);
+        seccionRespuestaRevelada.setVisibility(View.GONE);
+        contenedorBotonesCalificacion.setVisibility(View.GONE);
+    }
+
+    private void revelarRespuesta() {
+        revelada = true;
+        tvTraduccionEstudio.setText(tarjetaActual.getTraduccion());
+        tvEjemploEstudio.setText(tarjetaActual.getEjemplo());
+        tvInstruccionRevelar.setVisibility(View.GONE);
+        divisorRevelacion.setVisibility(View.VISIBLE);
+        seccionRespuestaRevelada.setVisibility(View.VISIBLE);
+        contenedorBotonesCalificacion.setVisibility(View.VISIBLE);
+    }
+
+    private void calificar(int calidad) {
+        if (calidad >= 4) {
+            aciertos++;
+        } else {
+            errores++;
+            colaTarjetas.add(tarjetaActual);
+        }
+        indice++;
+        mostrarSiguienteTarjeta();
+    }
+
+    private void mostrarResumen() {
+        tarjetaInteractiva.setVisibility(View.GONE);
+        contenedorBotonesCalificacion.setVisibility(View.GONE);
+        tvIndicadorCola.setVisibility(View.GONE);
+        contenedorResumen.setVisibility(View.VISIBLE);
+        tvResumenAciertos.setText("Aciertos: " + aciertos);
+        tvResumenErrores.setText("Errores: " + errores);
+        tvResumenMeta.setText("Repasos completados: " + (aciertos + errores));
+    }
+
+    @Override
+    public boolean onSupportNavigateUp() {
+        finish();
+        return true;
+    }
+}
