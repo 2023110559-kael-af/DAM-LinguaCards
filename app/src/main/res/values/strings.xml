@@ -64,5 +64,17 @@
     <string name="aviso_cambio_sesion">El cambio de nivel regirá a partir de la siguiente sesión de estudio.</string>
     <string name="configuracion_guardada">Configuración guardada exitosamente</string>
 
-
+    <!-- Pantalla de Estudio (EstudioActivity) -->
+    <string name="indicador_tarjeta_cola">Pendientes en cola: %1$d</string>
+    <string name="toque_para_revelar">Toca la tarjeta para ver la respuesta</string>
+    <string name="btn_escuchar">Escuchar pronunciación</string>
+    <string name="btn_calidad_otra_vez">Otra vez (1)</string>
+    <string name="btn_calidad_dificil">Difícil (3)</string>
+    <string name="btn_calidad_bien">Bien (4)</string>
+    <string name="btn_calidad_facil">Fácil (5)</string>
+    <string name="titulo_resumen_estudio">¡Sesión Terminada!</string>
+    <string name="resumen_aciertos">Aciertos: %1$d</string>
+    <string name="resumen_errores">Errores: %1$d</string>
+    <string name="resumen_meta">Avance de meta: %1$d repasos hoy</string>
+    <string name="btn_iniciar_repaso">Iniciar Sesión de Repaso</string>
 </resources>

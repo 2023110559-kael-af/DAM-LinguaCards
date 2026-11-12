@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    VISTA (MVC): activity_estudio.xml
+    Pantalla interactiva de estudio con algoritmo SuperMemo SM-2.
+    Incluye:
+    - Toolbar con título del mazo
+    - Contador de tarjetas pendientes en cola
+    - Tarjeta táctil interactiva para revelar la respuesta
+    - Botón para escuchar pronunciación (TTS)
+    - 4 botones de calificación táctiles (mínimo 48dp de alto)
+    - Panel de resumen final
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/colorBackground">
+
+    <!-- Toolbar -->
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar_estudio"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/colorPrimary"
+        app:titleTextColor="@color/colorTextoBlanco"
+        app:popupTheme="@style/ThemeOverlay.AppCompat.Light" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- Contenedor Principal de Estudio -->
+        <LinearLayout
+            android:id="@+id/contenedor_estudio"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="@dimen/padding_pantalla">
+
+            <!-- Indicador de cola -->
+            <TextView
+                android:id="@+id/tv_indicador_cola"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/indicador_tarjeta_cola"
+                android:textSize="14sp"
+                android:textColor="@color/colorTextoSecundario"
+                android:layout_marginBottom="12dp" />
+
+            <!-- Tarjeta Táctil Interactiva -->
+            <LinearLayout
+                android:id="@+id/tarjeta_interactiva"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:background="@color/colorSurface"
+                android:padding="20dp"
+                android:gravity="center"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?android:attr/selectableItemBackground">
+
+                <!-- Palabra principal -->
+                <TextView
+                    android:id="@+id/tv_palabra_estudio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Palabra"
+                    android:textSize="30sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/colorTextoPrimario"
+                    android:gravity="center"
+                    android:layout_marginBottom="12dp" />
+
+                <!-- Botón de pronunciación TTS (>= 48dp de alto) -->
+                <Button
+                    android:id="@+id/btn_escuchar_audio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/min_touch_target"
+                    android:text="@string/btn_escuchar"
+                    android:backgroundTint="@color/colorSurface"
+                    android:textColor="@color/colorPrimary"
+                    android:layout_marginBottom="16dp" />
+
+                <!-- Instrucción de toque -->
+                <TextView
+                    android:id="@+id/tv_instruccion_revelar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/toque_para_revelar"
+                    android:textSize="13sp"
+                    android:textColor="@color/colorAccent" />
+
+                <!-- Separador de revelación -->
+                <View
+                    android:id="@+id/divisor_revelacion"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/colorBorde"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginBottom="16dp"
+                    android:visibility="gone" />
+
+                <!-- Sección de respuesta revelada -->
+                <LinearLayout
+                    android:id="@+id/seccion_respuesta_revelada"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tv_traduccion_estudio"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Traducción"
+                        android:textSize="22sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/colorPrimary"
+                        android:gravity="center"
+                        android:layout_marginBottom="6dp" />
+
+                    <TextView
+                        android:id="@+id/tv_ejemplo_estudio"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Ejemplo contextual"
+                        android:textSize="14sp"
+                        android:textStyle="italic"
+                        android:textColor="@color/colorTextoSecundario"
+                        android:gravity="center" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- 4 Botones de Calificación SM-2 (mínimo 48dp de alto cada uno) -->
+            <LinearLayout
+                android:id="@+id/contenedor_botones_calificacion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginTop="12dp"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp">
+
+                    <Button
+                        android:id="@+id/btn_calidad_otra_vez"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/altura_boton"
+                        android:layout_marginEnd="4dp"
+                        android:text="@string/btn_calidad_otra_vez"
+                        android:backgroundTint="@color/colorOtraVez"
+                        android:textColor="@color/colorTextoBlanco"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btn_calidad_dificil"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/altura_boton"
+                        android:layout_marginStart="4dp"
+                        android:text="@string/btn_calidad_dificil"
+                        android:backgroundTint="@color/colorDificil"
+                        android:textColor="@color/colorTextoBlanco"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btn_calidad_bien"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/altura_boton"
+                        android:layout_marginEnd="4dp"
+                        android:text="@string/btn_calidad_bien"
+                        android:backgroundTint="@color/colorBien"
+                        android:textColor="@color/colorTextoBlanco"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btn_calidad_facil"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minHeight="@dimen/altura_boton"
+                        android:layout_marginStart="4dp"
+                        android:text="@string/btn_calidad_facil"
+                        android:backgroundTint="@color/colorFacil"
+                        android:textColor="@color/colorTextoBlanco"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <!-- Panel de Resumen Final de Sesión -->
+        <LinearLayout
+            android:id="@+id/contenedor_resumen"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:gravity="center"
+            android:background="@color/colorBackground"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/titulo_resumen_estudio"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:textColor="@color/colorPrimary"
+                android:layout_marginBottom="20dp" />
+
+            <TextView
+                android:id="@+id/tv_resumen_aciertos"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/resumen_aciertos"
+                android:textSize="18sp"
+                android:textColor="@color/colorFacil"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:id="@+id/tv_resumen_errores"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/resumen_errores"
+                android:textSize="18sp"
+                android:textColor="@color/colorOtraVez"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:id="@+id/tv_resumen_meta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/resumen_meta"
+                android:textSize="15sp"
+                android:textColor="@color/colorTextoPrimario"
+                android:layout_marginBottom="28dp" />
+
+            <Button
+                android:id="@+id/btn_finalizar_sesion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/altura_boton"
+                android:text="Volver al Inicio"
+                android:backgroundTint="@color/colorPrimary"
+                android:textColor="@color/colorTextoBlanco" />
+
+        </LinearLayout>
+
+    </FrameLayout>
+
+</LinearLayout>
