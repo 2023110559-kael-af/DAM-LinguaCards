@@ -6,6 +6,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -28,7 +29,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        // 1. Toolbar y menú
+        // 1. Toolbar y menu
         toolbar = findViewById(R.id.toolbar_principal);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
@@ -40,13 +41,26 @@ public class MainActivity extends AppCompatActivity {
         rvMazos.setLayoutManager(new LinearLayoutManager(this));
 
         adapter = new MazoAdapter(DatosEjemplo.obtenerMazos(), mazo -> {
-            // Navegacion explícita con putExtra hacia TarjetasActivity (R3 y R4)
-            Intent intent = new Intent(MainActivity.this, TarjetasActivity.class);
-            intent.putExtra("nombreMazo", mazo.getNombre());
-            startActivity(intent);
+            // Al tocar un mazo, muestra dialogo con opciones: Estudiar o Ver tarjetas
+            String[] opciones = {"Estudiar mazo", "Ver tarjetas"};
+            new AlertDialog.Builder(MainActivity.this)
+                    .setTitle(mazo.getNombre())
+                    .setItems(opciones, (dialog, which) -> {
+                        if (which == 0) {
+                            Intent intent = new Intent(MainActivity.this, EstudioActivity.class);
+                            intent.putExtra("nombreMazo", mazo.getNombre());
+                            startActivity(intent);
+                        } else if (which == 1) {
+                            Intent intent = new Intent(MainActivity.this, TarjetasActivity.class);
+                            intent.putExtra("nombreMazo", mazo.getNombre());
+                            startActivity(intent);
+                        }
+                    })
+                    .setNegativeButton("Cancelar", null)
+                    .show();
         });
 
-        // Pulsacion larga sobre un mazo abre EstudioActivity directamente
+        // Pulsacion larga tambien abre EstudioActivity directamente
         adapter.setOnLongClickListener(mazo -> {
             Intent intent = new Intent(MainActivity.this, EstudioActivity.class);
             intent.putExtra("nombreMazo", mazo.getNombre());

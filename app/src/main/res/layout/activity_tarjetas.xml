@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -68,15 +67,27 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <!-- Botón Agregar Tarjeta (mínimo 48dp de alto) -->
+        <!-- Boton Iniciar Estudio de este mazo -->
+        <Button
+            android:id="@+id/btn_estudiar_mazo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/altura_boton"
+            android:layout_marginTop="8dp"
+            android:text="Estudiar este Mazo"
+            android:backgroundTint="@color/colorPrimary"
+            android:textColor="@color/colorTextoBlanco" />
+
+        <!-- Boton Agregar Tarjeta (minimo 48dp de alto) -->
         <Button
             android:id="@+id/btn_nueva_tarjeta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="@dimen/altura_boton"
-            android:layout_marginTop="8dp"
-            android:backgroundTint="@color/colorPrimary"
-            android:textColor="@color/colorTextoBlanco" />
+            android:layout_marginTop="6dp"
+            android:text="Agregar Nueva Tarjeta"
+            android:backgroundTint="@color/colorSurface"
+            android:textColor="@color/colorPrimary" />
 
     </LinearLayout>
 

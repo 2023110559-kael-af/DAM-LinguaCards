@@ -71,9 +71,21 @@ public class EstudioActivity extends AppCompatActivity {
         indice = 0;
         mostrarSiguienteTarjeta();
 
-        tarjetaInteractiva.setOnClickListener(v -> {
+        View.OnClickListener clickRevelar = v -> {
             if (!revelada) revelarRespuesta();
-        });
+        };
+
+        tarjetaInteractiva.setOnClickListener(clickRevelar);
+        tvPalabraEstudio.setOnClickListener(clickRevelar);
+        tvInstruccionRevelar.setOnClickListener(clickRevelar);
+
+        Button btnAudio = findViewById(R.id.btn_escuchar_audio);
+        if (btnAudio != null) {
+            btnAudio.setOnClickListener(v -> {
+                String texto = tarjetaActual != null ? tarjetaActual.getPalabra() : "";
+                Toast.makeText(this, "Pronunciando: " + texto, Toast.LENGTH_SHORT).show();
+            });
+        }
 
         Button btnOtraVez = findViewById(R.id.btn_calidad_otra_vez);
         Button btnDificil = findViewById(R.id.btn_calidad_dificil);
@@ -95,7 +107,7 @@ public class EstudioActivity extends AppCompatActivity {
         }
         tarjetaActual = colaTarjetas.get(indice);
         revelada = false;
-        tvIndicadorCola.setText("Pendientes: " + (colaTarjetas.size() - indice));
+        tvIndicadorCola.setText("Pendientes en cola: " + (colaTarjetas.size() - indice));
         tvPalabraEstudio.setText(tarjetaActual.getPalabra());
         tvInstruccionRevelar.setVisibility(View.VISIBLE);
         divisorRevelacion.setVisibility(View.GONE);
@@ -140,4 +152,3 @@ public class EstudioActivity extends AppCompatActivity {
         return true;
     }
 }
-

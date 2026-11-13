@@ -5,6 +5,7 @@ import pe.edu.udh.dam_linguacards.model.DatosEjemplo;
 import pe.edu.udh.dam_linguacards.model.Tarjeta;
 import pe.edu.udh.dam_linguacards.view.TarjetaAdapter;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
@@ -20,7 +21,7 @@ public class TarjetasActivity extends AppCompatActivity {
     private Toolbar toolbar;
     private TextView tvTitulo, tvConteo;
     private RecyclerView recyclerTarjetas;
-    private Button btnNuevaTarjeta;
+    private Button btnEstudiarMazo, btnNuevaTarjeta;
     private TarjetaAdapter adapter;
 
     @Override
@@ -32,6 +33,7 @@ public class TarjetasActivity extends AppCompatActivity {
         if (nombreMazo == null) {
             nombreMazo = "Tarjetas del Mazo";
         }
+        final String finalNombreMazo = nombreMazo;
 
         toolbar = findViewById(R.id.toolbar_tarjetas);
         setSupportActionBar(toolbar);
@@ -42,6 +44,7 @@ public class TarjetasActivity extends AppCompatActivity {
 
         tvTitulo = findViewById(R.id.tv_titulo_mazo_tarjetas);
         tvConteo = findViewById(R.id.tv_conteo_tarjetas);
+        btnEstudiarMazo = findViewById(R.id.btn_estudiar_mazo);
         btnNuevaTarjeta = findViewById(R.id.btn_nueva_tarjeta);
         recyclerTarjetas = findViewById(R.id.recycler_tarjetas);
 
@@ -54,8 +57,14 @@ public class TarjetasActivity extends AppCompatActivity {
         adapter = new TarjetaAdapter(listaTarjetas);
         recyclerTarjetas.setAdapter(adapter);
 
+        btnEstudiarMazo.setOnClickListener(v -> {
+            Intent intent = new Intent(TarjetasActivity.this, EstudioActivity.class);
+            intent.putExtra("nombreMazo", finalNombreMazo);
+            startActivity(intent);
+        });
+
         btnNuevaTarjeta.setOnClickListener(v ->
-                Toast.makeText(this, "Simulacion: Nueva tarjeta", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Simulacion: Formulario nueva tarjeta", Toast.LENGTH_SHORT).show()
         );
     }
 
