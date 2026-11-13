@@ -14,7 +14,7 @@ public class DatosEjemplo {
         return lista;
     }
 
-    public static List<Tarjeta> obtenerTargetasPorMazo(long mazoId){
+    public static List<Tarjeta> obtenerTarjetasPorMazo(long mazoId){
         List<Tarjeta> lista = new ArrayList<>();
         lista.add(new Tarjeta(1, mazoId, "Water","Agua","I Drink water in DAM classes"));
         lista.add(new Tarjeta(2, mazoId, "Book","Libro","I'm reading a book"));
