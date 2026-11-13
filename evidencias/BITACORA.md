@@ -28,3 +28,12 @@
   - Dificultades encontradas: Los identificadores de los nuevos controles en LoginActivity causaban error de compilación al no existir en el layout, y el RecyclerView de tarjetas no renderizaba la lista al abrir el mazo.
   - Cómo se resolvió: Se agregaron las etiquetas CheckBox y Switch al archivo activity_login.xml, se programó TarjetaAdapter y se asignó LinearLayoutManager a recycler_tarjetas.
   - Qué sigue: Implementación de la sesión de estudio interactiva y persistencia de datos para la entrega del jueves 12/11.
+
+
+## Fecha: 12/11/2026
+5 | Avance:
+  - Horas aproximadas: 2 horas (17:50 a 19:45).
+  - Tareas realizadas: Diseno e implementacion de EstudioActivity con sesion interactiva de repaso, revelado de tarjeta al tocar la pantalla, 4 botones de calificacion y pantalla de resumen al finalizar. Registro en AndroidManifest y navegacion hacia EstudioActivity desde MainActivity con pulsacion larga sobre un mazo.
+  - Dificultades encontradas: La pantalla de resumen al finalizar la cola no ocultaba correctamente los elementos del estudio activo.
+  - Como se resolvio: Se uso setVisibility(View.GONE) en los contenedores de tarjeta e indicador al mostrar el resumen.
+  - Que sigue: Tomar capturas del emulador y completar el informe de evidencias.
