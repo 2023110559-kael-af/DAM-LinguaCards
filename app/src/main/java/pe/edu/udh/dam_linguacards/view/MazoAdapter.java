@@ -18,10 +18,15 @@ public class MazoAdapter extends RecyclerView.Adapter<MazoAdapter.MazoViewHolder
 
     private final List<Mazo> lista;
     private final OnMazoClickListener listener;
+    private OnMazoClickListener longClickListener;
 
     public MazoAdapter(List<Mazo> lista, OnMazoClickListener listener) {
         this.lista = lista;
         this.listener = listener;
+    }
+
+    public void setOnLongClickListener(OnMazoClickListener listener) {
+        this.longClickListener = listener;
     }
 
     @NonNull
@@ -41,6 +46,14 @@ public class MazoAdapter extends RecyclerView.Adapter<MazoAdapter.MazoViewHolder
             if (listener != null) {
                 listener.onMazoClick(m);
             }
+        });
+
+        holder.itemView.setOnLongClickListener(v -> {
+            if (longClickListener != null) {
+                longClickListener.onMazoClick(m);
+                return true;
+            }
+            return false;
         });
     }
 

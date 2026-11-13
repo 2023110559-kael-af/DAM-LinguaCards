@@ -48,3 +48,4 @@ public class TarjetaAdapter extends RecyclerView.Adapter<TarjetaAdapter.TarjetaV
         }
     }
 }
+

@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import pe.edu.udh.dam_linguacards.controller.ConfiguracionActivity;
+import pe.edu.udh.dam_linguacards.controller.EstudioActivity;
 import pe.edu.udh.dam_linguacards.controller.TarjetasActivity;
 import pe.edu.udh.dam_linguacards.model.DatosEjemplo;
 import pe.edu.udh.dam_linguacards.view.MazoAdapter;
@@ -39,8 +40,15 @@ public class MainActivity extends AppCompatActivity {
         rvMazos.setLayoutManager(new LinearLayoutManager(this));
 
         adapter = new MazoAdapter(DatosEjemplo.obtenerMazos(), mazo -> {
-            // Navegación explícita con putExtra hacia TarjetasActivity (R3 y R4)
+            // Navegacion explícita con putExtra hacia TarjetasActivity (R3 y R4)
             Intent intent = new Intent(MainActivity.this, TarjetasActivity.class);
+            intent.putExtra("nombreMazo", mazo.getNombre());
+            startActivity(intent);
+        });
+
+        // Pulsacion larga sobre un mazo abre EstudioActivity directamente
+        adapter.setOnLongClickListener(mazo -> {
+            Intent intent = new Intent(MainActivity.this, EstudioActivity.class);
             intent.putExtra("nombreMazo", mazo.getNombre());
             startActivity(intent);
         });
