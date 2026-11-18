@@ -16,3 +16,7 @@ local.properties
 
 *.mp4
 
+
+~$*
+~*.tmp
+

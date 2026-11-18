@@ -2,8 +2,13 @@ package pe.edu.udh.dam_linguacards;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -12,22 +17,38 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import pe.edu.udh.dam_linguacards.controller.ConfiguracionActivity;
 import pe.edu.udh.dam_linguacards.controller.EstudioActivity;
+import pe.edu.udh.dam_linguacards.controller.LoginActivity;
 import pe.edu.udh.dam_linguacards.controller.TarjetasActivity;
+import pe.edu.udh.dam_linguacards.model.AppDatabase;
 import pe.edu.udh.dam_linguacards.model.DatosEjemplo;
+import pe.edu.udh.dam_linguacards.model.Mazo;
+import pe.edu.udh.dam_linguacards.model.SesionManager;
 import pe.edu.udh.dam_linguacards.view.MazoAdapter;
 
 public class MainActivity extends AppCompatActivity {
 
     private Toolbar toolbar;
     private RecyclerView rvMazos;
+    private Button btnNuevoMazo;
+    private TextView tvSaludoUsuario;
     private MazoAdapter adapter;
+    private List<Mazo> listaMazos = new ArrayList<>();
+
+    private AppDatabase db;
+    private SesionManager sesionManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        db = AppDatabase.getInstance(this);
+        sesionManager = new SesionManager(this);
 
         // 1. Toolbar y menu
         toolbar = findViewById(R.id.toolbar_principal);
@@ -36,43 +57,122 @@ public class MainActivity extends AppCompatActivity {
             getSupportActionBar().setTitle("LinguaCards");
         }
 
-        // 2. RecyclerView con lista de ejemplo en memoria (R3)
+        tvSaludoUsuario = findViewById(R.id.tv_saludo_usuario);
+        if (tvSaludoUsuario != null) {
+            tvSaludoUsuario.setText("Bienvenido, " + sesionManager.getNombre());
+        }
+
+        // 2. RecyclerView con persistencia Room SQLite
         rvMazos = findViewById(R.id.recycler_mazos);
         rvMazos.setLayoutManager(new LinearLayoutManager(this));
 
-        adapter = new MazoAdapter(DatosEjemplo.obtenerMazos(), mazo -> {
-            // Al tocar un mazo, muestra dialogo con opciones: Estudiar o Ver tarjetas
-            String[] opciones = {"Estudiar mazo", "Ver tarjetas"};
+        adapter = new MazoAdapter(listaMazos, mazo -> {
+            // Dialogo de opciones del mazo
+            String[] opciones = {"Estudiar mazo", "Ver tarjetas", "Eliminar mazo"};
             new AlertDialog.Builder(MainActivity.this)
                     .setTitle(mazo.getNombre())
                     .setItems(opciones, (dialog, which) -> {
                         if (which == 0) {
                             Intent intent = new Intent(MainActivity.this, EstudioActivity.class);
                             intent.putExtra("nombreMazo", mazo.getNombre());
+                            intent.putExtra("mazoId", mazo.getId());
                             startActivity(intent);
                         } else if (which == 1) {
                             Intent intent = new Intent(MainActivity.this, TarjetasActivity.class);
                             intent.putExtra("nombreMazo", mazo.getNombre());
+                            intent.putExtra("mazoId", mazo.getId());
                             startActivity(intent);
+                        } else if (which == 2) {
+                            confirmarEliminacionMazo(mazo);
                         }
                     })
                     .setNegativeButton("Cancelar", null)
                     .show();
         });
 
-        // Pulsacion larga tambien abre EstudioActivity directamente
-        adapter.setOnLongClickListener(mazo -> {
-            Intent intent = new Intent(MainActivity.this, EstudioActivity.class);
-            intent.putExtra("nombreMazo", mazo.getNombre());
-            startActivity(intent);
+        rvMazos.setAdapter(adapter);
+
+        // 3. Boton para crear nuevo mazo en Room
+        btnNuevoMazo = findViewById(R.id.btn_nuevo_mazo);
+        if (btnNuevoMazo != null) {
+            btnNuevoMazo.setOnClickListener(v -> mostrarDialogoCrearMazo());
+        }
+
+        cargarMazosDesdeRoom();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        cargarMazosDesdeRoom();
+    }
+
+    private void cargarMazosDesdeRoom() {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            List<Mazo> mazos = db.mazoDao().listarTodos();
+            if (mazos.isEmpty()) {
+                mazos = DatosEjemplo.obtenerMazos();
+            }
+            final List<Mazo> finalMazos = mazos;
+            runOnUiThread(() -> {
+                listaMazos.clear();
+                listaMazos.addAll(finalMazos);
+                adapter.notifyDataSetChanged();
+            });
+        });
+    }
+
+    private void mostrarDialogoCrearMazo() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Nuevo Mazo de Estudio");
+
+        final EditText etNombreMazo = new EditText(this);
+        etNombreMazo.setHint("Nombre del mazo (ej. Ingles Viajes)");
+        builder.setView(etNombreMazo);
+
+        builder.setPositiveButton("Guardar en SQLite", (dialog, which) -> {
+            String nombre = etNombreMazo.getText().toString().trim();
+            if (nombre.isEmpty()) {
+                Toast.makeText(this, "El nombre del mazo es obligatorio", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            AppDatabase.databaseWriteExecutor.execute(() -> {
+                long uid = sesionManager.getUsuarioId();
+                Mazo nuevoMazo = new Mazo(uid, nombre, "es", "en", false);
+                db.mazoDao().insertar(nuevoMazo);
+                cargarMazosDesdeRoom();
+                runOnUiThread(() ->
+                        Toast.makeText(MainActivity.this, "Mazo guardado en Room SQLite", Toast.LENGTH_SHORT).show()
+                );
+            });
         });
 
-        rvMazos.setAdapter(adapter);
+        builder.setNegativeButton("Cancelar", null);
+        builder.show();
+    }
+
+    private void confirmarEliminacionMazo(Mazo mazo) {
+        new AlertDialog.Builder(this)
+                .setTitle("Eliminar Mazo")
+                .setMessage("¿Desea eliminar '" + mazo.getNombre() + "' de la base de datos?")
+                .setPositiveButton("Eliminar", (dialog, which) -> {
+                    AppDatabase.databaseWriteExecutor.execute(() -> {
+                        db.mazoDao().eliminar(mazo);
+                        cargarMazosDesdeRoom();
+                        runOnUiThread(() ->
+                                Toast.makeText(MainActivity.this, "Mazo eliminado de SQLite", Toast.LENGTH_SHORT).show()
+                        );
+                    });
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_main, menu);
+        menu.add(0, 999, 100, "Cerrar sesion");
         return true;
     }
 
@@ -84,7 +184,12 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
             return true;
         } else if (id == R.id.menu_item_acerca) {
-            Toast.makeText(this, "LinguaCards v1.0 - DAM UDH", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "LinguaCards v1.1 - Room SQLite Hito 3", Toast.LENGTH_SHORT).show();
+            return true;
+        } else if (id == 999) {
+            sesionManager.cerrarSesion();
+            startActivity(new Intent(this, LoginActivity.class));
+            finish();
             return true;
         }
         return super.onOptionsItemSelected(item);

@@ -37,3 +37,15 @@
   - Dificultades encontradas: La pantalla de resumen al finalizar la cola no ocultaba correctamente los elementos del estudio activo.
   - Como se resolvio: Se uso setVisibility(View.GONE) en los contenedores de tarjeta e indicador al mostrar el resumen.
   - Que sigue: Tomar capturas del emulador y completar el informe de evidencias.
+
+---
+
+### Hito 3: Integracion de base de datos local Room SQLite y logica de negocio
+
+## Fecha: 17/11/2026
+6 | Avance:
+  - Horas aproximadas: 2 horas (18:00 a 19:45).
+  - Tareas realizadas: Configuracion de dependencias de Room 2.6.1 y Volley en Gradle, permisos en Manifest, creacion de entidades Room (Usuario, Mazo, Tarjeta, ConfiguracionEstudio), creacion de DAOs para operaciones CRUD, implementacion de AppDatabase Singleton con pool de hilos y precarga en segundo plano, e integracion de persistencia real en LoginActivity y MainActivity.
+  - Dificultades encontradas: Las operaciones de base de datos de Room no estan permitidas en el hilo principal de Android y lanzaban IllegalStateException.
+  - Como se resolvio: Se uso ExecutorService (databaseWriteExecutor) para ejecutar lecturas y escrituras en segundo plano y runOnUiThread para actualizar la vista.
+  - Que sigue: Conectar TarjetasActivity para el CRUD completo de tarjetas en SQLite y persistir los repasos en EstudioActivity.
