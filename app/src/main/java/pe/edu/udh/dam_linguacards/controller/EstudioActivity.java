@@ -1,6 +1,7 @@
 package pe.edu.udh.dam_linguacards.controller;
 
 import pe.edu.udh.dam_linguacards.R;
+import pe.edu.udh.dam_linguacards.model.AppDatabase;
 import pe.edu.udh.dam_linguacards.model.DatosEjemplo;
 import pe.edu.udh.dam_linguacards.model.Tarjeta;
 
@@ -30,6 +31,8 @@ public class EstudioActivity extends AppCompatActivity {
     private TextView tvResumenAciertos, tvResumenErrores, tvResumenMeta;
     private Button btnFinalizarSesion;
 
+    private AppDatabase db;
+    private long mazoId;
     private List<Tarjeta> colaTarjetas = new ArrayList<>();
     private Tarjeta tarjetaActual;
     private boolean revelada = false;
@@ -42,8 +45,11 @@ public class EstudioActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_estudio);
 
+        db = AppDatabase.getInstance(this);
+
         String nombreMazo = getIntent().getStringExtra("nombreMazo");
         if (nombreMazo == null) nombreMazo = "Sesion de Estudio";
+        mazoId = getIntent().getLongExtra("mazoId", 1L);
 
         toolbar = findViewById(R.id.toolbar_estudio);
         setSupportActionBar(toolbar);
@@ -66,10 +72,6 @@ public class EstudioActivity extends AppCompatActivity {
         tvResumenErrores = findViewById(R.id.tv_resumen_errores);
         tvResumenMeta = findViewById(R.id.tv_resumen_meta);
         btnFinalizarSesion = findViewById(R.id.btn_finalizar_sesion);
-
-        colaTarjetas.addAll(DatosEjemplo.obtenerTarjetasPorMazo(1));
-        indice = 0;
-        mostrarSiguienteTarjeta();
 
         View.OnClickListener clickRevelar = v -> {
             if (!revelada) revelarRespuesta();
@@ -98,6 +100,29 @@ public class EstudioActivity extends AppCompatActivity {
         btnFacil.setOnClickListener(v -> calificar(5));
 
         btnFinalizarSesion.setOnClickListener(v -> finish());
+
+        cargarTarjetasYComenzar();
+    }
+
+    private void cargarTarjetasYComenzar() {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            List<Tarjeta> tarjetas = db.tarjetaDao().obtenerPorMazo(mazoId);
+            if (tarjetas.isEmpty()) {
+                tarjetas = DatosEjemplo.obtenerTarjetasPorMazo(mazoId);
+            }
+            final List<Tarjeta> listaCargada = tarjetas;
+            runOnUiThread(() -> {
+                colaTarjetas.clear();
+                colaTarjetas.addAll(listaCargada);
+                indice = 0;
+                if (colaTarjetas.isEmpty()) {
+                    Toast.makeText(this, "No hay tarjetas disponibles en este mazo", Toast.LENGTH_SHORT).show();
+                    finish();
+                } else {
+                    mostrarSiguienteTarjeta();
+                }
+            });
+        });
     }
 
     private void mostrarSiguienteTarjeta() {
@@ -126,6 +151,8 @@ public class EstudioActivity extends AppCompatActivity {
     }
 
     private void calificar(int calidad) {
+        // Regla de negocio del algoritmo de repeticion espaciada (SM-2):
+        // Si la calidad es < 4 ("Otra vez" o "Dificil"), el estudiante no domino la tarjeta y se reinserta en la cola
         if (calidad >= 4) {
             aciertos++;
         } else {
@@ -142,7 +169,7 @@ public class EstudioActivity extends AppCompatActivity {
         tvIndicadorCola.setVisibility(View.GONE);
         contenedorResumen.setVisibility(View.VISIBLE);
         tvResumenAciertos.setText("Aciertos: " + aciertos);
-        tvResumenErrores.setText("Errores: " + errores);
+        tvResumenErrores.setText("Errores (repasados): " + errores);
         tvResumenMeta.setText("Repasos completados: " + (aciertos + errores));
     }
 
