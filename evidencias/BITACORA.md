@@ -49,3 +49,11 @@
   - Dificultades encontradas: Las operaciones de base de datos de Room no estan permitidas en el hilo principal de Android y lanzaban IllegalStateException.
   - Como se resolvio: Se uso ExecutorService (databaseWriteExecutor) para ejecutar lecturas y escrituras en segundo plano y runOnUiThread para actualizar la vista.
   - Que sigue: Conectar TarjetasActivity para el CRUD completo de tarjetas en SQLite y persistir los repasos en EstudioActivity.
+
+## Fecha: 18/11/2026
+7 | Avance:
+  - Horas aproximadas: 4 horas y media (14:00 a 18:30).
+  - Tareas realizadas: Implementacion de operaciones CRUD completas en TarjetasActivity (creacion con validacion de duplicados, edicion y eliminacion), vinculacion de ConfiguracionActivity con persistencia en ConfiguracionEstudioDao y validacion de regla de rango de meta diaria (5 a 200), conexion de EstudioActivity con las tarjetas persistentes de SQLite bajo la logica de repeticion espaciada SM-2, y desarrollo de pruebas unitarias JUnit 4 para la verificacion automatizada de reglas de negocio y seguridad.
+  - Dificultades encontradas: Al editar tarjetas en TarjetasActivity, el RecyclerView no refrescaba de inmediato el texto modificado.
+  - Como se resolvio: Se ejecuto la actualizacion en el hilo secundario databaseWriteExecutor, seguido de la recarga de lista y llamada a adapter.notifyDataSetChanged() dentro de runOnUiThread.
+  - Que sigue: Grabacion del video demostrativo de operaciones CRUD y reglas de negocio, generacion del release tag hito-3 y entrega final en la universidad.

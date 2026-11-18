@@ -4,44 +4,68 @@ Aplicacion movil en Android para el aprendizaje y repaso de vocabulario en idiom
 
 ## Descripcion
 
-LinguaCards permite a los estudiantes repasar vocabulario clasificado por mazos tematicos e idiomas. Cuenta con una sesion interactiva de estudio donde el usuario ve la palabra, toca la tarjeta para revelar la traduccion y ejemplo, califica su nivel de retencion y obtiene un resumen de aciertos y errores al finalizar.
+LinguaCards permite a los estudiantes repasar vocabulario clasificado por mazos tematicos e idiomas. Cuenta con persistencia local en SQLite gestionada con Android Room, algoritmos de repaso espaciado (SM-2), hash criptografico seguro de contrasenas, gestion de sesiones y pruebas unitarias automatizadas.
 
 ## Arquitectura
 
 El proyecto sigue estrictamente el patron Modelo-Vista-Controlador (MVC):
 
 - **Modelo (pe.edu.udh.dam_linguacards.model):**
-  - Mazo.java: Clase entidad que representa un mazo tematico.
-  - Tarjeta.java: Clase entidad que representa una tarjeta de vocabulario.
-  - DatosEjemplo.java: Fuente de datos en memoria para pruebas sin persistencia externa.
+  - Entidades Room:
+    - `Usuario.java`: Entidad de usuarios con clave primaria autogenerada, correo unico, salt y hash PBKDF2.
+    - `Mazo.java`: Entidad de mazos de estudio vinculada por clave foranea a Usuario.
+    - `Tarjeta.java`: Entidad de tarjetas de vocabulario vinculada por clave foranea a Mazo.
+    - `ConfiguracionEstudio.java`: Entidad de preferencias de nivel y meta diaria.
+  - Data Access Objects (DAOs):
+    - `UsuarioDao.java`: Registro, consulta por correo y conteo de usuarios.
+    - `MazoDao.java`: Operaciones CRUD completas sobre mazos.
+    - `TarjetaDao.java`: Operaciones CRUD completas sobre tarjetas y validacion de duplicados.
+    - `ConfiguracionEstudioDao.java`: Insercion y actualizacion de configuracion de estudio.
+  - Base de Datos y Utilidades:
+    - `AppDatabase.java`: Clase abstracta Singleton que extiende RoomDatabase con pool de hilos (`databaseWriteExecutor`) y precarga automatica de datos.
+    - `PasswordUtil.java`: Hashing criptografico seguro usando algoritmo PBKDF2WithHmacSHA256 con sal aleatoria.
+    - `SesionManager.java`: Gestion de sesion persistente usando SharedPreferences.
+    - `VolleySingleton.java`: Administrador de cola de peticiones HTTP/HTTPS con soporte de tags y cancelacion.
 
 - **Vista (pe.edu.udh.dam_linguacards.view y res/layout):**
-  - MazoAdapter.java: Adaptador para el RecyclerView de mazos con soporte de clic corto y largo.
-  - TarjetaAdapter.java: Adaptador para el RecyclerView de tarjetas.
-  - Layouts XML: activity_login, activity_main, activity_tarjetas, activity_estudio, activity_configuracion, item_mazo, item_tarjeta.
-  - Recursos de diseno: colors.xml, dimens.xml, strings.xml (sin textos estaticos en vistas).
+  - `MazoAdapter.java`: Adaptador para el RecyclerView de mazos con eventos de clic.
+  - `TarjetaAdapter.java`: Adaptador para el RecyclerView de tarjetas con evento de clic para edicion/eliminacion.
+  - Layouts XML: `activity_login`, `activity_main`, `activity_tarjetas`, `activity_estudio`, `activity_configuracion`, `item_mazo`, `item_tarjeta`.
+  - Recursos de diseno: `colors.xml`, `dimens.xml`, `strings.xml` (sin textos estaticos en vistas, minimo 48dp en zonas tactiles).
 
 - **Controlador (pe.edu.udh.dam_linguacards.controller y paquete principal):**
-  - LoginActivity.java: Controlador de la pantalla de acceso con validaciones.
-  - MainActivity.java: Controlador de la lista de mazos y navegacion principal.
-  - TarjetasActivity.java: Controlador del detalle de tarjetas por mazo.
-  - EstudioActivity.java: Controlador de la sesion interactiva de repaso y calificacion.
-  - ConfiguracionActivity.java: Controlador de preferencias de dificultad y metas.
+  - `LoginActivity.java`: Controlador de autenticacion y registro de usuarios directamente en Room SQLite.
+  - `MainActivity.java`: Controlador de exploracion de mazos con operaciones CRUD (crear mazo, listar y eliminar).
+  - `TarjetasActivity.java`: Controlador de tarjetas con operaciones CRUD completas (crear con validacion de duplicados, listar, editar y eliminar).
+  - `EstudioActivity.java`: Controlador de sesion interactiva de repaso con el algoritmo de repeticion espaciada SM-2 y resumen final.
+  - `ConfiguracionActivity.java`: Controlador de preferencias de dificultad y validacion de rango de meta diaria (5 a 200).
+
+## Pruebas Unitarias (pe.edu.udh.dam_linguacards.ReglasNegocioTest)
+
+Suite de pruebas automatizadas con JUnit 4:
+1. `testHashingYVerificacionPassword`: Verifica la integridad criptografica y generacion de sal con PBKDF2.
+2. `testValidacionLongitudPassword`: Verifica que contrasenas de menos de 8 caracteres sean rechazadas.
+3. `testValidacionRangoMetaDiaria`: Verifica que metas fuera del rango 5-200 sean rechazadas.
+4. `testReglaAlgoritmoSM2Reintento`: Verifica que calificaciones bajas (< 4) provoquen reintento de la tarjeta.
+5. `testValidacionCamposTarjeta`: Verifica que tarjetas con campos vacios no sean permitidas.
 
 ## Tecnologias utilizadas
 
-- Lenguaje: Java 8 / 11
-- Plataforma: Android SDK (Min SDK 24, Target SDK 34, compilado en API 34)
+- Lenguaje: Java 11
+- Base de datos: SQLite local mediante Android Room 2.6.1 (capa ORM)
+- Servicios web: Volley 1.2.1
+- Plataforma: Android SDK (Min SDK 30, Target SDK 36, compilado en API 36)
 - Librerias: AndroidX AppCompat, Material Design Components, RecyclerView
-- Diseno: XML con ConstraintLayout y LinearLayout, dimensiones estandarizadas (minimo 48dp en zonas tactiles).
+- Pruebas: JUnit 4.13.2
 
-## Modulos terminados (Hito 2 - Avance funcional)
+## Modulos terminados (Hito 3 - Avance funcional 70%)
 
-1. **Modulo de Autenticacion:** Pantalla de login con validacion de campos vacios, casilla para recordar sesion y switch para alternar modo nuevo usuario.
-2. **Modulo de Mazos:** Listado en RecyclerView con tarjeta de cada mazo, Toolbar con titulo y menu de opciones.
-3. **Modulo de Tarjetas:** Listado en RecyclerView de tarjetas de vocabulario del mazo seleccionado, con palabra, traduccion y ejemplo.
+1. **Modulo de Autenticacion y Seguridad:** Registro e inicio de sesion real con persistencia en SQLite, sal y hash PBKDF2, y sesion recordada.
+2. **Modulo de Mazos (CRUD):** Listar mazos desde SQLite, crear nuevo mazo en SQLite, y eliminar mazo con confirmacion.
+3. **Modulo de Tarjetas (CRUD):** Listar tarjetas del mazo, crear tarjeta con validacion de duplicados, editar palabra/traduccion/ejemplo, y eliminar tarjeta.
 4. **Modulo de Sesion de Estudio:** Interfaz interactiva de repaso, tarjeta con revelado al toque, 4 botones de calificacion segun nivel de dificultad y pantalla de resumen final con aciertos y errores.
-5. **Modulo de Configuracion:** Formulario con RadioGroup para seleccionar nivel de dificultad y EditText para definir la meta diaria.
+5. **Modulo de Configuracion:** Formulario con RadioGroup para seleccionar nivel de dificultad y EditText para definir la meta diaria con validacion de limites (5 a 200).
+6. **Modulo de Pruebas Unitarias:** 5 pruebas unitarias automatizadas para verificar las reglas de negocio.
 
 ## Instrucciones de instalacion y ejecucion
 
@@ -53,3 +77,4 @@ El proyecto sigue estrictamente el patron Modelo-Vista-Controlador (MVC):
 3. Sincronizar las dependencias con Gradle (Sync Project with Gradle Files).
 4. Seleccionar un dispositivo virtual (emulador con API 30 o superior) o dispositivo fisico con depuracion USB.
 5. Ejecutar la aplicacion (Run 'app').
+6. Para ejecutar las pruebas unitarias: clic derecho sobre `ReglasNegocioTest.java` > **Run 'ReglasNegocioTest'**.
