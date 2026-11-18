@@ -12,10 +12,24 @@ import pe.edu.udh.dam_linguacards.model.Tarjeta;
 
 public class TarjetaAdapter extends RecyclerView.Adapter<TarjetaAdapter.TarjetaViewHolder> {
 
+    public interface OnTarjetaClickListener {
+        void onTarjetaClick(Tarjeta tarjeta);
+    }
+
     private final List<Tarjeta> lista;
+    private OnTarjetaClickListener listener;
 
     public TarjetaAdapter(List<Tarjeta> lista) {
         this.lista = lista;
+    }
+
+    public TarjetaAdapter(List<Tarjeta> lista, OnTarjetaClickListener listener) {
+        this.lista = lista;
+        this.listener = listener;
+    }
+
+    public void setOnTarjetaClickListener(OnTarjetaClickListener listener) {
+        this.listener = listener;
     }
 
     @NonNull
@@ -31,6 +45,12 @@ public class TarjetaAdapter extends RecyclerView.Adapter<TarjetaAdapter.TarjetaV
         holder.tvPalabra.setText(t.getPalabra());
         holder.tvTraduccion.setText(t.getTraduccion());
         holder.tvEjemplo.setText(t.getEjemplo());
+
+        holder.itemView.setOnClickListener(v -> {
+            if (listener != null) {
+                listener.onTarjetaClick(t);
+            }
+        });
     }
 
     @Override
@@ -48,4 +68,3 @@ public class TarjetaAdapter extends RecyclerView.Adapter<TarjetaAdapter.TarjetaV
         }
     }
 }
-
