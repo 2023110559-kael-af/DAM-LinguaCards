@@ -48,8 +48,14 @@ public class LoginActivity extends AppCompatActivity {
 
         db = AppDatabase.getInstance(this);
 
+        // Inicializa y abre SQLite de inmediato en segundo plano para que aparezca en Database Inspector
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            db.usuarioDao().contarPorCorreo("");
+        });
+
         tvModoTitulo = findViewById(R.id.tv_modo_titulo);
-        etNombre = findViewById(R.id.et_nombre);
+        etNombre = findViewById(R.id.etNombre);
+        if (etNombre == null) etNombre = findViewById(R.id.et_nombre);
         etCorreo = findViewById(R.id.et_correo);
         etClave = findViewById(R.id.et_clave);
         cbRecordar = findViewById(R.id.cb_recordar_sesion);
@@ -81,14 +87,14 @@ public class LoginActivity extends AppCompatActivity {
     private void alternarModoRegistro(boolean esRegistro) {
         if (esRegistro) {
             tvModoTitulo.setText(R.string.titulo_registro);
-            etNombre.setVisibility(View.VISIBLE);
+            if (etNombre != null) etNombre.setVisibility(View.VISIBLE);
             btnAccionPrincipal.setText(R.string.btn_crear_cuenta);
             if (btnAccionSecundaria != null) {
                 btnAccionSecundaria.setText(R.string.btn_iniciar_sesion);
             }
         } else {
             tvModoTitulo.setText(R.string.titulo_login);
-            etNombre.setVisibility(View.GONE);
+            if (etNombre != null) etNombre.setVisibility(View.GONE);
             btnAccionPrincipal.setText(R.string.btn_iniciar_sesion);
             if (btnAccionSecundaria != null) {
                 btnAccionSecundaria.setText(R.string.btn_crear_cuenta);
@@ -97,13 +103,15 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void procesarRegistro() {
-        String nombre = etNombre.getText().toString().trim();
+        String nombre = etNombre != null ? etNombre.getText().toString().trim() : "Estudiante";
         String correo = etCorreo.getText().toString().trim();
         String clave = etClave.getText().toString().trim();
 
         if (TextUtils.isEmpty(nombre)) {
-            etNombre.setError("El nombre es requerido");
-            etNombre.requestFocus();
+            if (etNombre != null) {
+                etNombre.setError("El nombre es requerido");
+                etNombre.requestFocus();
+            }
             return;
         }
 
@@ -137,10 +145,7 @@ public class LoginActivity extends AppCompatActivity {
             Usuario nuevoUsuario = new Usuario(nombre, correo, claveHash, sal, System.currentTimeMillis());
             long usuarioId = db.usuarioDao().insertar(nuevoUsuario);
 
-            // Crear configuracion por defecto para el usuario
             db.configuracionEstudioDao().insertar(new ConfiguracionEstudio(usuarioId, "Intermedio", 20));
-
-            // Crear un mazo de bienvenida en SQLite
             db.mazoDao().insertar(new Mazo(usuarioId, "Vocabulario de " + nombre, "es", "en", false));
 
             sesionManager.guardarSesion(usuarioId, nombre, correo, cbRecordar.isChecked());
