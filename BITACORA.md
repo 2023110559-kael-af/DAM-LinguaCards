@@ -57,3 +57,11 @@
   - Dificultades encontradas: Al editar tarjetas en TarjetasActivity, el RecyclerView no refrescaba de inmediato el texto modificado.
   - Como se resolvio: Se ejecuto la actualizacion en el hilo secundario databaseWriteExecutor, seguido de la recarga de lista y llamada a adapter.notifyDataSetChanged() dentro de runOnUiThread.
   - Que sigue: Grabacion del video demostrativo de operaciones CRUD y reglas de negocio, generacion del release tag hito-3 y entrega final en la universidad.
+
+## Fecha: 19/11/2026
+8 | Avance:
+  - Horas aproximadas: 1 hora (18:00 a 19:00).
+  - Tareas realizadas: Verificacion integral de persistencia en SQLite mediante Database Inspector, ejecucion exitosa de pruebas unitarias JUnit, grabacion del video demostrativo de operaciones CRUD y reglas de negocio, generacion del release tag v0.7 y consolidacion del informe de evidencias para la entrega del Hito 3 al 70%.
+  - Dificultades encontradas: Ninguna en la ejecucion final; todas las entidades y reglas de negocio operaron de forma persistente.
+  - Como se resolvio: El proyecto compilo sin errores y los datos se mantuvieron tras el reinicio del aplicativo.
+  - Que sigue: Preparacion para el Hito 4 con sincronizacion remota y cierre de ciclo del aplicativo movil.
