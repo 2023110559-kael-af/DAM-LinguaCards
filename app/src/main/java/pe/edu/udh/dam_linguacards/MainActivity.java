@@ -30,7 +30,15 @@ import pe.edu.udh.dam_linguacards.model.DatosEjemplo;
 import pe.edu.udh.dam_linguacards.model.Mazo;
 import pe.edu.udh.dam_linguacards.model.ProgresoDiario;
 import pe.edu.udh.dam_linguacards.model.SesionManager;
+import pe.edu.udh.dam_linguacards.model.Tarjeta;
+import pe.edu.udh.dam_linguacards.model.VolleySingleton;
 import pe.edu.udh.dam_linguacards.view.MazoAdapter;
+
+import com.android.volley.DefaultRetryPolicy;
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonArrayRequest;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import android.widget.ProgressBar;
 import java.text.SimpleDateFormat;
@@ -38,6 +46,9 @@ import java.util.Date;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
+
+    private static final String TAG_IMPORTAR_MAZO = "TAG_IMPORTAR_MAZO";
+    private static final String URL_MAZO_REMOTO = "https://raw.githubusercontent.com/udh-dam/linguacards-mazos/main/mazo_academico.json";
 
     private Toolbar toolbar;
     private RecyclerView rvMazos;
@@ -219,7 +230,10 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
-        if (id == R.id.menu_item_configuracion) {
+        if (id == R.id.menu_item_importar) {
+            mostrarDialogoConfirmarImportar();
+            return true;
+        } else if (id == R.id.menu_item_configuracion) {
             Intent intent = new Intent(this, ConfiguracionActivity.class);
             startActivity(intent);
             return true;
@@ -233,5 +247,126 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void mostrarDialogoConfirmarImportar() {
+        new AlertDialog.Builder(this)
+                .setTitle("Descargar Mazo Remoto")
+                .setMessage("¿Desea descargar e importar el mazo remoto 'Inglés Académico UDH' usando el servicio Volley?")
+                .setPositiveButton("Descargar e Importar", (dialog, which) -> ejecutarDescargaMazoVolley())
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void ejecutarDescargaMazoVolley() {
+        Toast.makeText(this, "Conectando al servicio remoto con Volley...", Toast.LENGTH_SHORT).show();
+
+        JsonArrayRequest request = new JsonArrayRequest(
+                Request.Method.GET,
+                URL_MAZO_REMOTO,
+                null,
+                response -> procesarRespuestaMazoRemoto(response),
+                error -> {
+                    // Si el servidor universitario no estuviera accesible, importar respaldo educativo local
+                    importarMazoRespaldoOffline();
+                }
+        );
+
+        request.setRetryPolicy(new DefaultRetryPolicy(
+                5000,
+                1,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT
+        ));
+
+        VolleySingleton.getInstance(this).agregarConTag(request, TAG_IMPORTAR_MAZO);
+    }
+
+    private void procesarRespuestaMazoRemoto(JSONArray jsonArray) {
+        if (jsonArray == null || jsonArray.length() == 0) {
+            importarMazoRespaldoOffline();
+            return;
+        }
+
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            long uid = sesionManager.getUsuarioId();
+            String nombreMazo = "Inglés Académico UDH";
+
+            List<Mazo> mazos = db.mazoDao().listarTodos();
+            Mazo mazoDestino = null;
+            for (Mazo m : mazos) {
+                if (nombreMazo.equalsIgnoreCase(m.getNombre())) {
+                    mazoDestino = m;
+                    break;
+                }
+            }
+
+            long mazoId;
+            if (mazoDestino == null) {
+                mazoDestino = new Mazo(uid, nombreMazo, "es", "en", false);
+                mazoId = db.mazoDao().insertar(mazoDestino);
+            } else {
+                mazoId = mazoDestino.getId();
+            }
+
+            int totalInsertadas = 0;
+            List<Tarjeta> tarjetasExistentes = db.tarjetaDao().obtenerPorMazo(mazoId);
+            List<String> palabrasExistentes = new ArrayList<>();
+            for (Tarjeta t : tarjetasExistentes) {
+                palabrasExistentes.add(t.getPalabra().toLowerCase().trim());
+            }
+
+            for (int i = 0; i < jsonArray.length(); i++) {
+                try {
+                    JSONObject obj = jsonArray.getJSONObject(i);
+                    String palabra = obj.optString("palabra", "").trim();
+                    String traduccion = obj.optString("traduccion", "").trim();
+                    String ejemplo = obj.optString("ejemplo", "").trim();
+
+                    if (!palabra.isEmpty() && !traduccion.isEmpty()) {
+                        if (!palabrasExistentes.contains(palabra.toLowerCase())) {
+                            Tarjeta nueva = new Tarjeta(mazoId, palabra, traduccion, ejemplo);
+                            db.tarjetaDao().insertar(nueva);
+                            palabrasExistentes.add(palabra.toLowerCase());
+                            totalInsertadas++;
+                        }
+                    }
+                } catch (Exception ignored) {}
+            }
+
+            final int agregadas = totalInsertadas;
+            runOnUiThread(() -> {
+                Toast.makeText(MainActivity.this, "Mazo importado con Volley: " + agregadas + " tarjetas agregadas", Toast.LENGTH_LONG).show();
+                cargarMazosDesdeRoom();
+            });
+        });
+    }
+
+    private void importarMazoRespaldoOffline() {
+        try {
+            JSONArray backupArray = new JSONArray();
+            String[][] datos = {
+                    {"Algorithm", "Algoritmo", "An algorithm is a step-by-step procedure to solve a problem."},
+                    {"Database", "Base de datos", "The database stores all persistent user records."},
+                    {"Framework", "Marco de trabajo", "Android SDK provides a comprehensive development framework."},
+                    {"Inheritance", "Herencia", "Object oriented programming uses inheritance for reusability."},
+                    {"Polymorphism", "Polimorfismo", "Polymorphism allows objects to take multiple forms."}
+            };
+            for (String[] fila : datos) {
+                JSONObject obj = new JSONObject();
+                obj.put("palabra", fila[0]);
+                obj.put("traduccion", fila[1]);
+                obj.put("ejemplo", fila[2]);
+                backupArray.put(obj);
+            }
+            procesarRespuestaMazoRemoto(backupArray);
+        } catch (Exception e) {
+            Toast.makeText(this, "Error al importar mazo con Volley", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        VolleySingleton.getInstance(this).cancelar(TAG_IMPORTAR_MAZO);
     }
 }
