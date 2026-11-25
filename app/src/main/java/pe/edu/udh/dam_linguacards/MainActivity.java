@@ -25,10 +25,17 @@ import pe.edu.udh.dam_linguacards.controller.EstudioActivity;
 import pe.edu.udh.dam_linguacards.controller.LoginActivity;
 import pe.edu.udh.dam_linguacards.controller.TarjetasActivity;
 import pe.edu.udh.dam_linguacards.model.AppDatabase;
+import pe.edu.udh.dam_linguacards.model.ConfiguracionEstudio;
 import pe.edu.udh.dam_linguacards.model.DatosEjemplo;
 import pe.edu.udh.dam_linguacards.model.Mazo;
+import pe.edu.udh.dam_linguacards.model.ProgresoDiario;
 import pe.edu.udh.dam_linguacards.model.SesionManager;
 import pe.edu.udh.dam_linguacards.view.MazoAdapter;
+
+import android.widget.ProgressBar;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -36,6 +43,8 @@ public class MainActivity extends AppCompatActivity {
     private RecyclerView rvMazos;
     private Button btnNuevoMazo;
     private TextView tvSaludoUsuario;
+    private TextView tvMetaDiaria;
+    private ProgressBar pbMetaDiaria;
     private MazoAdapter adapter;
     private List<Mazo> listaMazos = new ArrayList<>();
 
@@ -98,13 +107,44 @@ public class MainActivity extends AppCompatActivity {
             btnNuevoMazo.setOnClickListener(v -> mostrarDialogoCrearMazo());
         }
 
+        tvMetaDiaria = findViewById(R.id.tv_meta_diaria);
+        pbMetaDiaria = findViewById(R.id.pb_meta_diaria);
+
         cargarMazosDesdeRoom();
+        actualizarProgresoDiario();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         cargarMazosDesdeRoom();
+        actualizarProgresoDiario();
+    }
+
+    private void actualizarProgresoDiario() {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            long uid = sesionManager.getUsuarioId();
+            String hoy = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+            ProgresoDiario progreso = db.progresoDiarioDao().obtenerPorFecha(uid, hoy);
+            ConfiguracionEstudio conf = db.configuracionEstudioDao().obtenerPorUsuarioId(uid);
+            int meta = (conf != null && conf.getMetaDiaria() > 0) ? conf.getMetaDiaria() : 20;
+            int repasos = (progreso != null) ? progreso.getRepasos() : 0;
+            int faltan = Math.max(0, meta - repasos);
+
+            runOnUiThread(() -> {
+                if (tvMetaDiaria != null) {
+                    if (faltan == 0) {
+                        tvMetaDiaria.setText("Meta diaria cumplida (" + repasos + "/" + meta + ")");
+                    } else {
+                        tvMetaDiaria.setText("Te faltan " + faltan + " repasos para tu meta de hoy (" + repasos + "/" + meta + ")");
+                    }
+                }
+                if (pbMetaDiaria != null) {
+                    pbMetaDiaria.setMax(meta);
+                    pbMetaDiaria.setProgress(Math.min(repasos, meta));
+                }
+            });
+        });
     }
 
     private void cargarMazosDesdeRoom() {

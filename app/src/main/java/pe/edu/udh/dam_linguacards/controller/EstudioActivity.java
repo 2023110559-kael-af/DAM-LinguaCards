@@ -3,7 +3,11 @@ package pe.edu.udh.dam_linguacards.controller;
 import pe.edu.udh.dam_linguacards.R;
 import pe.edu.udh.dam_linguacards.model.AppDatabase;
 import pe.edu.udh.dam_linguacards.model.AudioHelper;
+import pe.edu.udh.dam_linguacards.model.ConfiguracionEstudio;
 import pe.edu.udh.dam_linguacards.model.DatosEjemplo;
+import pe.edu.udh.dam_linguacards.model.ProgresoDiario;
+import pe.edu.udh.dam_linguacards.model.RepeticionEspaciada;
+import pe.edu.udh.dam_linguacards.model.SesionManager;
 import pe.edu.udh.dam_linguacards.model.Tarjeta;
 
 import android.os.Bundle;
@@ -14,8 +18,11 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class EstudioActivity extends AppCompatActivity {
 
@@ -34,6 +41,7 @@ public class EstudioActivity extends AppCompatActivity {
 
     private AppDatabase db;
     private AudioHelper audioHelper;
+    private SesionManager sesionManager;
     private long mazoId;
     private List<Tarjeta> colaTarjetas = new ArrayList<>();
     private Tarjeta tarjetaActual;
@@ -48,6 +56,7 @@ public class EstudioActivity extends AppCompatActivity {
         setContentView(R.layout.activity_estudio);
 
         db = AppDatabase.getInstance(this);
+        sesionManager = new SesionManager(this);
         audioHelper = new AudioHelper(this, exito -> {});
 
         String nombreMazo = getIntent().getStringExtra("nombreMazo");
@@ -165,6 +174,35 @@ public class EstudioActivity extends AppCompatActivity {
             errores++;
             colaTarjetas.add(tarjetaActual);
         }
+
+        // Aplicacion de algoritmo SuperMemo SM-2 para estimar nuevo intervalo
+        double factorFacilidad = RepeticionEspaciada.calcularFactorFacilidad(2.5, calidad);
+        int intervaloDias = RepeticionEspaciada.calcularProximoIntervalo(1, 1, factorFacilidad);
+
+        // Registro de avance en Room SQLite para la meta diaria del usuario
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            long uid = (sesionManager != null) ? sesionManager.getUsuarioId() : 1L;
+            String fechaHoy = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+            ProgresoDiario progreso = db.progresoDiarioDao().obtenerPorFecha(uid, fechaHoy);
+            if (progreso == null) {
+                progreso = new ProgresoDiario(uid, fechaHoy, 1, calidad >= 4 ? 1 : 0, calidad < 4 ? 1 : 0, false);
+                db.progresoDiarioDao().insertarOActualizar(progreso);
+            } else {
+                progreso.setRepasos(progreso.getRepasos() + 1);
+                if (calidad >= 4) {
+                    progreso.setAciertos(progreso.getAciertos() + 1);
+                } else {
+                    progreso.setErrores(progreso.getErrores() + 1);
+                }
+                ConfiguracionEstudio conf = db.configuracionEstudioDao().obtenerPorUsuarioId(uid);
+                int meta = (conf != null && conf.getMetaDiaria() > 0) ? conf.getMetaDiaria() : 20;
+                if (progreso.getRepasos() >= meta) {
+                    progreso.setMetaCumplida(true);
+                }
+                db.progresoDiarioDao().actualizar(progreso);
+            }
+        });
+
         indice++;
         mostrarSiguienteTarjeta();
     }

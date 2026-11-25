@@ -11,7 +11,7 @@ import java.util.concurrent.Executors;
 
 /**
  * AppDatabase (Singleton)
- * Base de datos SQLite gestionada por Room (version 1, exportSchema = false).
+ * Base de datos SQLite gestionada por Room (version 2, exportSchema = false).
  * Provee acceso a todos los DAOs y un ExecutorService para operaciones en segundo plano.
  */
 @Database(
@@ -19,9 +19,10 @@ import java.util.concurrent.Executors;
         Usuario.class,
         Mazo.class,
         Tarjeta.class,
-        ConfiguracionEstudio.class
+        ConfiguracionEstudio.class,
+        ProgresoDiario.class
     },
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -37,6 +38,7 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract MazoDao mazoDao();
     public abstract TarjetaDao tarjetaDao();
     public abstract ConfiguracionEstudioDao configuracionEstudioDao();
+    public abstract ProgresoDiarioDao progresoDiarioDao();
 
     public static AppDatabase getInstance(final Context context) {
         if (INSTANCIA == null) {
