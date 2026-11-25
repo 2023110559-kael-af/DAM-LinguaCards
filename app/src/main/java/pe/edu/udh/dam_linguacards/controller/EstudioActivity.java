@@ -2,6 +2,7 @@ package pe.edu.udh.dam_linguacards.controller;
 
 import pe.edu.udh.dam_linguacards.R;
 import pe.edu.udh.dam_linguacards.model.AppDatabase;
+import pe.edu.udh.dam_linguacards.model.AudioHelper;
 import pe.edu.udh.dam_linguacards.model.DatosEjemplo;
 import pe.edu.udh.dam_linguacards.model.Tarjeta;
 
@@ -32,6 +33,7 @@ public class EstudioActivity extends AppCompatActivity {
     private Button btnFinalizarSesion;
 
     private AppDatabase db;
+    private AudioHelper audioHelper;
     private long mazoId;
     private List<Tarjeta> colaTarjetas = new ArrayList<>();
     private Tarjeta tarjetaActual;
@@ -46,6 +48,7 @@ public class EstudioActivity extends AppCompatActivity {
         setContentView(R.layout.activity_estudio);
 
         db = AppDatabase.getInstance(this);
+        audioHelper = new AudioHelper(this, exito -> {});
 
         String nombreMazo = getIntent().getStringExtra("nombreMazo");
         if (nombreMazo == null) nombreMazo = "Sesion de Estudio";
@@ -84,8 +87,13 @@ public class EstudioActivity extends AppCompatActivity {
         Button btnAudio = findViewById(R.id.btn_escuchar_audio);
         if (btnAudio != null) {
             btnAudio.setOnClickListener(v -> {
-                String texto = tarjetaActual != null ? tarjetaActual.getPalabra() : "";
-                Toast.makeText(this, "Pronunciando: " + texto, Toast.LENGTH_SHORT).show();
+                if (tarjetaActual != null) {
+                    if (audioHelper != null && audioHelper.estaInicializado()) {
+                        audioHelper.hablar(tarjetaActual.getPalabra(), "en", 1.0f);
+                    } else {
+                        Toast.makeText(this, "Pronunciando: " + tarjetaActual.getPalabra(), Toast.LENGTH_SHORT).show();
+                    }
+                }
             });
         }
 
@@ -151,8 +159,6 @@ public class EstudioActivity extends AppCompatActivity {
     }
 
     private void calificar(int calidad) {
-        // Regla de negocio del algoritmo de repeticion espaciada (SM-2):
-        // Si la calidad es < 4 ("Otra vez" o "Dificil"), el estudiante no domino la tarjeta y se reinserta en la cola
         if (calidad >= 4) {
             aciertos++;
         } else {
@@ -177,5 +183,13 @@ public class EstudioActivity extends AppCompatActivity {
     public boolean onSupportNavigateUp() {
         finish();
         return true;
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (audioHelper != null) {
+            audioHelper.liberar();
+        }
     }
 }
