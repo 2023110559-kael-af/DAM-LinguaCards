@@ -54,8 +54,7 @@ public class LoginActivity extends AppCompatActivity {
         });
 
         tvModoTitulo = findViewById(R.id.tv_modo_titulo);
-        etNombre = findViewById(R.id.etNombre);
-        if (etNombre == null) etNombre = findViewById(R.id.et_nombre);
+        etNombre = findViewById(R.id.et_nombre);
         etCorreo = findViewById(R.id.et_correo);
         etClave = findViewById(R.id.et_clave);
         cbRecordar = findViewById(R.id.cb_recordar_sesion);

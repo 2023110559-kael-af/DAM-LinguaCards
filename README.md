@@ -16,16 +16,20 @@ El proyecto sigue estrictamente el patron Modelo-Vista-Controlador (MVC):
     - `Mazo.java`: Entidad de mazos de estudio vinculada por clave foranea a Usuario.
     - `Tarjeta.java`: Entidad de tarjetas de vocabulario vinculada por clave foranea a Mazo.
     - `ConfiguracionEstudio.java`: Entidad de preferencias de nivel y meta diaria.
+    - `ProgresoDiario.java`: Entidad de registro de repasos diarios y estado de cumplimiento de meta.
   - Data Access Objects (DAOs):
     - `UsuarioDao.java`: Registro, consulta por correo y conteo de usuarios.
     - `MazoDao.java`: Operaciones CRUD completas sobre mazos.
     - `TarjetaDao.java`: Operaciones CRUD completas sobre tarjetas y validacion de duplicados.
     - `ConfiguracionEstudioDao.java`: Insercion y actualizacion de configuracion de estudio.
+    - `ProgresoDiarioDao.java`: Insercion, consulta por fecha y estadisticas de progreso diario.
   - Base de Datos y Utilidades:
     - `AppDatabase.java`: Clase abstracta Singleton que extiende RoomDatabase con pool de hilos (`databaseWriteExecutor`) y precarga automatica de datos.
     - `PasswordUtil.java`: Hashing criptografico seguro usando algoritmo PBKDF2WithHmacSHA256 con sal aleatoria.
     - `SesionManager.java`: Gestion de sesion persistente usando SharedPreferences.
     - `VolleySingleton.java`: Administrador de cola de peticiones HTTP/HTTPS con soporte de tags y cancelacion.
+    - `AudioHelper.java`: Servicio de sintesis de voz con Android TextToSpeech, deteccion de idioma y liberacion de recursos.
+    - `RepeticionEspaciada.java`: Implementacion del algoritmo SuperMemo SM-2 para calculo de intervalos y factores de facilidad.
 
 - **Vista (pe.edu.udh.dam_linguacards.view y res/layout):**
   - `MazoAdapter.java`: Adaptador para el RecyclerView de mazos con eventos de clic.
@@ -66,6 +70,9 @@ Suite de pruebas automatizadas con JUnit 4:
 4. **Modulo de Sesion de Estudio:** Interfaz interactiva de repaso, tarjeta con revelado al toque, 4 botones de calificacion segun nivel de dificultad y pantalla de resumen final con aciertos y errores.
 5. **Modulo de Configuracion:** Formulario con RadioGroup para seleccionar nivel de dificultad y EditText para definir la meta diaria con validacion de limites (5 a 200).
 6. **Modulo de Pruebas Unitarias:** 5 pruebas unitarias automatizadas para verificar las reglas de negocio.
+7. **Modulo de Audio y Pronunciacion (TTS):** Sintesis de voz con Android TextToSpeech para pronunciacion de tarjetas en EstudioActivity.
+8. **Modulo de Progreso Diario y Algoritmo SM-2:** Calculo de intervalos espaciados con SM-2 y registro persistente en SQLite reflejado en la barra de progreso de la pantalla principal.
+9. **Modulo de Sincronizacion Remota con Volley:** Descarga e importacion de mazos remotos en formato JSON usando VolleySingleton con politica de reintentos y respaldo offline.
 
 ## Instrucciones de instalacion y ejecucion
 

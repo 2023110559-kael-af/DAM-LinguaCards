@@ -65,3 +65,15 @@
   - Dificultades encontradas: Ninguna en la ejecucion final; todas las entidades y reglas de negocio operaron de forma persistente.
   - Como se resolvio: El proyecto compilo sin errores y los datos se mantuvieron tras el reinicio del aplicativo.
   - Que sigue: Preparacion para el Hito 4 con sincronizacion remota y cierre de ciclo del aplicativo movil.
+
+---
+
+### Hito 4: Integracion de servicios de audio TTS, sincronizacion remota con Volley y avance final
+
+## Fecha: 24/11/2026
+9 | Avance:
+  - Horas aproximadas: 3 horas y media (17:00 a 20:30).
+  - Tareas realizadas: Implementacion del servicio de sintesis de voz con Android TextToSpeech y creacion de AudioHelper en model para la pronunciacion de vocabulario en EstudioActivity; diseno de la entidad ProgresoDiario y su DAO en Room SQLite para registrar los repasos diarios y porcentaje de cumplimiento de la meta; implementacion de la logica del algoritmo de repeticion espaciada SM-2 (RepeticionEspaciada.java); vinculacion dinamica de la barra de avance y estado de la meta diaria en MainActivity; e integracion del servicio de red con VolleySingleton para la descarga e importacion remota de mazos academicos en formato JSON directamente a SQLite con politica de reintentos y soporte de respaldo offline.
+  - Dificultades encontradas: Al migrar la base de datos de version 1 a version 2 por la nueva entidad ProgresoDiario, se requeria una estrategia de migracion para evitar cierres inesperados en ejecucion.
+  - Como se resolvio: Se utilizo fallbackToDestructiveMigration() en AppDatabase Singleton para reconstruir la estructura de tablas de forma transparente preservando la precarga de datos, y se gestionaron las llamadas de red de Volley con cancelacion automatica en onStop().
+  - Que sigue: Revision final de la aplicacion en el emulador, verificacion de la persistencia de datos en Database Inspector y preparacion del informe final de entrega.
