@@ -238,7 +238,7 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
             return true;
         } else if (id == R.id.menu_item_acerca) {
-            Toast.makeText(this, "LinguaCards v1.1 - Room SQLite Hito 3", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "LinguaCards v1.2 - Room SQLite & Volley UDH", Toast.LENGTH_SHORT).show();
             return true;
         } else if (id == 999) {
             sesionManager.cerrarSesion();
