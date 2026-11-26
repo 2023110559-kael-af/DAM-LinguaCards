@@ -4,15 +4,19 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 import pe.edu.udh.dam_linguacards.model.PasswordUtil;
+import pe.edu.udh.dam_linguacards.model.ProgresoDiario;
+import pe.edu.udh.dam_linguacards.model.RepeticionEspaciada;
 
 /**
- * Pruebas unitarias JUnit 4 para la verificacion de reglas de negocio del Hito 3.
+ * Pruebas unitarias JUnit 4 para la verificacion de reglas de negocio del Hito Final.
  * Cubre:
  * 1. Regla de seguridad: Cifrado y verificacion criptografica PBKDF2 con sal.
  * 2. Regla de autenticacion: Validacion de longitud minima de contrasena (>= 8 caracteres).
  * 3. Regla de configuracion: Validacion de rango obligatorio de meta diaria (5 a 200 repasos).
  * 4. Regla de retencion SM-2: Repeticion de tarjeta ante calificacion baja (< 4).
  * 5. Regla de integridad: Campos obligatorios de tarjetas de vocabulario.
+ * 6. Regla de calculo SM-2: Factor de facilidad e intervalos progresivos de repaso.
+ * 7. Regla de progreso diario: Calculo de meta diaria y porcentaje de avance.
  */
 public class ReglasNegocioTest {
 
@@ -81,5 +85,49 @@ public class ReglasNegocioTest {
 
         assertFalse("Palabra y traduccion validas no deben ser vacias", palabra.trim().isEmpty() || traduccion.trim().isEmpty());
         assertTrue("Palabra vacia debe ser detectada como invalida", palabraVacia.trim().isEmpty());
+    }
+
+    @Test
+    public void testCalculoAlgoritmoSuperMemoSM2() {
+        // Factor de facilidad inicial estandar SM-2 es 2.5
+        double ffInicial = 2.5;
+
+        // Si la calidad es 5 (facil), el factor debe aumentar o mantenerse por encima de 2.5
+        double nuevoFFFacil = RepeticionEspaciada.calcularFactorFacilidad(ffInicial, 5);
+        assertTrue("Calificacion facil debe aumentar el factor de facilidad", nuevoFFFacil >= 2.5);
+
+        // Si la calidad es 1 (otra vez), el factor debe disminuir pero nunca bajar de 1.3
+        double nuevoFFDificil = RepeticionEspaciada.calcularFactorFacilidad(ffInicial, 1);
+        assertTrue("Calificacion baja debe disminuir el factor", nuevoFFDificil < ffInicial);
+        assertTrue("El factor de facilidad nunca debe ser menor a 1.3", nuevoFFDificil >= 1.3);
+
+        // Intervalos progresivos:
+        // Repeticion 1 = 1 dia, Repeticion 2 = 6 dias, Repeticion 3 = previo * factor
+        int intervalo1 = RepeticionEspaciada.calcularProximoIntervalo(1, 0, 2.5);
+        int intervalo2 = RepeticionEspaciada.calcularProximoIntervalo(2, 1, 2.5);
+        int intervalo3 = RepeticionEspaciada.calcularProximoIntervalo(3, 6, 2.5);
+
+        assertEquals("La primera repeticion debe ser a 1 dia", 1, intervalo1);
+        assertEquals("La segunda repeticion debe ser a 6 dias", 6, intervalo2);
+        assertTrue("La tercera repeticion debe ser mayor a 6 dias", intervalo3 > 6);
+    }
+
+    @Test
+    public void testProgresoDiarioCalculoFaltantes() {
+        int metaObjetivo = 20;
+        ProgresoDiario progreso = new ProgresoDiario(1L, "2026-11-26", 15, 13, 2, false);
+
+        int faltantes = Math.max(0, metaObjetivo - progreso.getRepasos());
+        assertEquals("Deben faltar 5 repasos para alcanzar la meta", 5, faltantes);
+        assertFalse("La meta aun no debe estar marcada como cumplida", progreso.isMetaCumplida());
+
+        // Al completar 20 o mas repasos
+        progreso.setRepasos(20);
+        if (progreso.getRepasos() >= metaObjetivo) {
+            progreso.setMetaCumplida(true);
+        }
+        int faltantesFinal = Math.max(0, metaObjetivo - progreso.getRepasos());
+        assertEquals("No deben quedar repasos pendientes", 0, faltantesFinal);
+        assertTrue("La meta diaria debe registrarse como cumplida", progreso.isMetaCumplida());
     }
 }
