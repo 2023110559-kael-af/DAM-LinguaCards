@@ -96,11 +96,13 @@ public class MainActivity extends AppCompatActivity {
                             Intent intent = new Intent(MainActivity.this, EstudioActivity.class);
                             intent.putExtra("nombreMazo", mazo.getNombre());
                             intent.putExtra("mazoId", mazo.getId());
+                            intent.putExtra("idiomaDestino", mazo.getIdiomaDestino());
                             startActivity(intent);
                         } else if (which == 1) {
                             Intent intent = new Intent(MainActivity.this, TarjetasActivity.class);
                             intent.putExtra("nombreMazo", mazo.getNombre());
                             intent.putExtra("mazoId", mazo.getId());
+                            intent.putExtra("idiomaDestino", mazo.getIdiomaDestino());
                             startActivity(intent);
                         } else if (which == 2) {
                             confirmarEliminacionMazo(mazo);

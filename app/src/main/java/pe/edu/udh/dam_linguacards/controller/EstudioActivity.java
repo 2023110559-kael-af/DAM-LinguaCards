@@ -5,6 +5,7 @@ import pe.edu.udh.dam_linguacards.model.AppDatabase;
 import pe.edu.udh.dam_linguacards.model.AudioHelper;
 import pe.edu.udh.dam_linguacards.model.ConfiguracionEstudio;
 import pe.edu.udh.dam_linguacards.model.DatosEjemplo;
+import pe.edu.udh.dam_linguacards.model.Mazo;
 import pe.edu.udh.dam_linguacards.model.ProgresoDiario;
 import pe.edu.udh.dam_linguacards.model.RepeticionEspaciada;
 import pe.edu.udh.dam_linguacards.model.SesionManager;
@@ -43,6 +44,7 @@ public class EstudioActivity extends AppCompatActivity {
     private AudioHelper audioHelper;
     private SesionManager sesionManager;
     private long mazoId;
+    private String idiomaDestino = "en";
     private List<Tarjeta> colaTarjetas = new ArrayList<>();
     private Tarjeta tarjetaActual;
     private boolean revelada = false;
@@ -62,6 +64,10 @@ public class EstudioActivity extends AppCompatActivity {
         String nombreMazo = getIntent().getStringExtra("nombreMazo");
         if (nombreMazo == null) nombreMazo = "Sesion de Estudio";
         mazoId = getIntent().getLongExtra("mazoId", 1L);
+        String idiomaParam = getIntent().getStringExtra("idiomaDestino");
+        if (idiomaParam != null && !idiomaParam.trim().isEmpty()) {
+            idiomaDestino = idiomaParam.trim();
+        }
 
         toolbar = findViewById(R.id.toolbar_estudio);
         setSupportActionBar(toolbar);
@@ -98,7 +104,7 @@ public class EstudioActivity extends AppCompatActivity {
             btnAudio.setOnClickListener(v -> {
                 if (tarjetaActual != null) {
                     if (audioHelper != null && audioHelper.estaInicializado()) {
-                        audioHelper.hablar(tarjetaActual.getPalabra(), "en", 1.0f);
+                        audioHelper.hablar(tarjetaActual.getPalabra(), idiomaDestino, 1.0f);
                     } else {
                         Toast.makeText(this, "Pronunciando: " + tarjetaActual.getPalabra(), Toast.LENGTH_SHORT).show();
                     }
@@ -123,6 +129,11 @@ public class EstudioActivity extends AppCompatActivity {
 
     private void cargarTarjetasYComenzar() {
         AppDatabase.databaseWriteExecutor.execute(() -> {
+            Mazo mazo = db.mazoDao().obtenerPorId(mazoId);
+            if (mazo != null && mazo.getIdiomaDestino() != null) {
+                idiomaDestino = mazo.getIdiomaDestino();
+            }
+
             List<Tarjeta> tarjetas = db.tarjetaDao().obtenerPorMazo(mazoId);
             if (tarjetas.isEmpty()) {
                 tarjetas = DatosEjemplo.obtenerTarjetasPorMazo(mazoId);

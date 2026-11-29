@@ -76,6 +76,7 @@ public class TarjetasActivity extends AppCompatActivity {
             Intent intent = new Intent(TarjetasActivity.this, EstudioActivity.class);
             intent.putExtra("nombreMazo", nombreMazo);
             intent.putExtra("mazoId", mazoId);
+            intent.putExtra("idiomaDestino", getIntent().getStringExtra("idiomaDestino"));
             startActivity(intent);
         });
 
