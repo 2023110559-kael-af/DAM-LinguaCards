@@ -162,6 +162,16 @@ public class MainActivity extends AppCompatActivity {
 
     private void cargarMazosDesdeRoom() {
         AppDatabase.databaseWriteExecutor.execute(() -> {
+            long uid = sesionManager.getUsuarioId();
+            if (db.usuarioDao().buscarPorId(uid) == null) {
+                runOnUiThread(() -> {
+                    sesionManager.cerrarSesion();
+                    startActivity(new Intent(MainActivity.this, LoginActivity.class));
+                    finish();
+                });
+                return;
+            }
+
             List<Mazo> mazos = db.mazoDao().listarTodos();
             if (mazos.isEmpty()) {
                 mazos = DatosEjemplo.obtenerMazos();

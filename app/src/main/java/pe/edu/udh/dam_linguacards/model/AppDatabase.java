@@ -5,6 +5,7 @@ import androidx.annotation.NonNull;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -30,6 +31,14 @@ public abstract class AppDatabase extends RoomDatabase {
     private static final String DATABASE_NAME = "linguacards_db";
     private static volatile AppDatabase INSTANCIA;
 
+    public static final Migration MIGRATION_1_2 = new Migration(1, 2) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `progreso_diario` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `usuario_id` INTEGER NOT NULL, `fecha` TEXT, `repasos` INTEGER NOT NULL, `aciertos` INTEGER NOT NULL, `errores` INTEGER NOT NULL, `meta_cumplida` INTEGER NOT NULL, FOREIGN KEY(`usuario_id`) REFERENCES `usuarios`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_progreso_diario_usuario_id_fecha` ON `progreso_diario` (`usuario_id`, `fecha`)");
+        }
+    };
+
     private static final int NUMERO_DE_HILOS = 4;
     public static final ExecutorService databaseWriteExecutor =
             Executors.newFixedThreadPool(NUMERO_DE_HILOS);
@@ -49,11 +58,20 @@ public abstract class AppDatabase extends RoomDatabase {
                             AppDatabase.class,
                             DATABASE_NAME
                     )
+                    .addMigrations(MIGRATION_1_2)
                     .fallbackToDestructiveMigration()
                     .addCallback(new Callback() {
                         @Override
                         public void onCreate(@NonNull SupportSQLiteDatabase db) {
                             super.onCreate(db);
+                            databaseWriteExecutor.execute(() -> {
+                                precargarDatosIniciales(getInstance(context));
+                            });
+                        }
+
+                        @Override
+                        public void onDestructiveMigration(@NonNull SupportSQLiteDatabase db) {
+                            super.onDestructiveMigration(db);
                             databaseWriteExecutor.execute(() -> {
                                 precargarDatosIniciales(getInstance(context));
                             });

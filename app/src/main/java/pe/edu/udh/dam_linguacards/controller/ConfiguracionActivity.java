@@ -115,8 +115,15 @@ public class ConfiguracionActivity extends AppCompatActivity {
         final int finalMeta = meta;
 
         AppDatabase.databaseWriteExecutor.execute(() -> {
-            ConfiguracionEstudio config = new ConfiguracionEstudio(usuarioId, finalNivel, finalMeta);
-            db.configuracionEstudioDao().insertar(config);
+            ConfiguracionEstudio existente = db.configuracionEstudioDao().obtenerPorUsuarioId(usuarioId);
+            if (existente != null) {
+                existente.setNivel(finalNivel);
+                existente.setMetaDiaria(finalMeta);
+                db.configuracionEstudioDao().actualizar(existente);
+            } else {
+                ConfiguracionEstudio config = new ConfiguracionEstudio(usuarioId, finalNivel, finalMeta);
+                db.configuracionEstudioDao().insertar(config);
+            }
             runOnUiThread(() -> {
                 Toast.makeText(this, "Configuracion guardada en Room SQLite (Nivel: " + finalNivel + ", Meta: " + finalMeta + ")", Toast.LENGTH_SHORT).show();
                 finish();
