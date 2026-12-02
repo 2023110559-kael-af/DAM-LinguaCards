@@ -1,6 +1,7 @@
 package pe.edu.udh.dam_linguacards.model;
 
 import android.content.Context;
+import android.media.AudioAttributes;
 import android.speech.tts.TextToSpeech;
 import android.util.Log;
 import java.util.Locale;
@@ -24,6 +25,11 @@ public class AudioHelper {
         textToSpeech = new TextToSpeech(context.getApplicationContext(), status -> {
             if (status == TextToSpeech.SUCCESS) {
                 inicializado = true;
+                AudioAttributes attrs = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build();
+                textToSpeech.setAudioAttributes(attrs);
                 Log.d(TAG, "TextToSpeech inicializado correctamente.");
                 if (listener != null) {
                     listener.onInicializado(true);
@@ -54,7 +60,13 @@ public class AudioHelper {
             return;
         }
         Locale locale = obtenerLocale(codigoIso);
-        textToSpeech.setLanguage(locale);
+        int langStatus = textToSpeech.setLanguage(locale);
+        if (langStatus == TextToSpeech.LANG_MISSING_DATA || langStatus == TextToSpeech.LANG_NOT_SUPPORTED) {
+            int fallback = textToSpeech.setLanguage(Locale.US);
+            if (fallback == TextToSpeech.LANG_MISSING_DATA || fallback == TextToSpeech.LANG_NOT_SUPPORTED) {
+                textToSpeech.setLanguage(Locale.getDefault());
+            }
+        }
         textToSpeech.setSpeechRate(velocidad);
         textToSpeech.speak(texto, TextToSpeech.QUEUE_FLUSH, null, "LINGUA_TTS_" + System.currentTimeMillis());
     }
@@ -89,9 +101,9 @@ public class AudioHelper {
         }
         String limpio = codigoIso.trim().toLowerCase();
         if ("en".equals(limpio)) {
-            return Locale.ENGLISH;
+            return Locale.US;
         } else if ("es".equals(limpio)) {
-            return new Locale("es", "ES");
+            return Locale.forLanguageTag("es-ES");
         } else if ("fr".equals(limpio)) {
             return Locale.FRENCH;
         } else if ("de".equals(limpio)) {
@@ -99,6 +111,6 @@ public class AudioHelper {
         } else if ("it".equals(limpio)) {
             return Locale.ITALIAN;
         }
-        return new Locale(limpio);
+        return Locale.forLanguageTag(limpio);
     }
 }
